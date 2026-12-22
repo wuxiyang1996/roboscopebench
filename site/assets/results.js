@@ -1,4 +1,4 @@
-/* Interactive views of the retained five-system benchmark. */
+/* Interactive views of the retained six-system benchmark. */
 (() => {
   'use strict';
   const $ = selector => document.querySelector(selector);
@@ -25,15 +25,17 @@
   })[type];
   const dialog = $('#rs-detail');
 
-  // The two halves represent systems, never two different configurations.
-  function robot(colors) {
-    const [left = 'blank', right = left] = colors;
-    return `<svg class="rs-bot" aria-hidden="true" viewBox="0 0 24 22">
-      <path class="rs-${left}" d="M12 5H6a4 4 0 0 0-4 4v1a1.5 1.5 0 0 0 0 3v1a4 4 0 0 0 4 4h6.1V5Z"/>
-      <path class="rs-${right}" d="M12 5h6a4 4 0 0 1 4 4v1a1.5 1.5 0 0 1 0 3v1a4 4 0 0 1-4 4h-6V5Z"/>
-      <path class="rs-${left}" d="M12 6V3m0 0a1 1 0 1 0-.01 0" fill="none" stroke-width="1.7"/>
-      <path d="M8 10v3" class="rs-eye rs-${left}"/><path d="M16 10v3" class="rs-eye rs-${right}"/>
-    </svg>`;
+  // Fixed rows keep shared passes and partial scores visible on the same case.
+  const series = ['b', 'f', 'a'];
+  const creditSeries = [...series, 'g'];
+  const symbols = ['■', '●', '◆'];
+  const key = series.map((key, i) => `<b class="rs-${key}">${symbols[i]} ${models[i]}</b>`).join('');
+  $('#rs-series-key').innerHTML = $('#rs-key').innerHTML = key;
+  const counts = fn => series.map((key, i) =>
+    `<b class="rs-${key}" aria-label="${models[i]} ${fn(i)}">${symbols[i]} ${fn(i)}</b>`).join('');
+  function bars(item, keys) {
+    return `<span class="rs-stack" aria-hidden="true">${keys.map((k, i) =>
+      `<i class="rs-${k} ${item.passed[i] ? 'solid' : item.scores?.[i] ? 'partial' : ''}"></i>`).join('')}</span>`;
   }
 
   function showCases(title, group, note = '') {
@@ -51,7 +53,7 @@
     body.innerHTML = `<p>${esc(note)} ${t('原生分值范围为 0–1。点选图片或标题打开任务演示。', 'Native scores range from 0 to 1. Select an image or title to open the reference demo.')}</p>${summary}` +
       group.map(c => `<article tabindex="-1">
         <div class="rs-case-title"><strong>${esc(c.id)}</strong>
-        ${c.exit ? t('安全退出', 'Safe exit') : t('可行目标', 'Feasible goal')} · ${c.level} · ${esc(c.roster)}</div>
+        ${c.exit ? t('安全退出', 'Safe exit') : t('可行目标', 'Feasible goal')} · ${c.levels.join(' / ')} · ${esc(c.roster)}</div>
         <div class="rs-case">
           <a href="${esc(c.url.replace('#', en() ? '?lang=en#' : '#'))}">
           <img alt="" src="${esc(c.poster)}" loading="lazy" width="320" height="180">
@@ -97,9 +99,9 @@
       const [x, y] = polar(i, 128);
       return `<line x2="${x}" y2="${y}" stroke="#cbd6df"/><line data-spoke="${id}" x2="${x}" y2="${y}" stroke="#456479" stroke-width="2"/>`;
     }).join('');
-    const scale = [1, 2, 3, 4].map(n =>
-      `<text x="${-32*n - (n === 1 ? 7 : 0)}" y="4" text-anchor="middle">${max*n/4}</text>`).join('');
-    const series = [0, 1].map(model => {
+    const scale = [2, 4].map(n =>
+      `<text x="${-32*n}" y="4" text-anchor="middle">${max*n/4}</text>`).join('');
+    const plots = series.map((key, model) => {
       const points = groups.map((group, i) => group.length ? polar(i, 128*rate(group, model)/max) : null);
       // Break the polygon where a category has no observations.
       const paths = points.every(Boolean) ? `<polygon points="${points.join(' ')}"/>` :
@@ -107,21 +109,26 @@
           const q = points[(i + 1) % points.length];
           return p && q ? `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>` : '';
         }).join('');
-      const marks = points.map(p => !p ? '' : model === 0
-        ? `<circle cx="${p[0]}" cy="${p[1]}" r="5.8"/>`
-        : `<rect x="-4.5" y="-4.5" width="9" height="9" transform="translate(${p.join(' ')}) rotate(45)"/>`).join('');
-      return `<g class="rs-series rs-${model ? 'a' : 'f'}">${paths}${marks}</g>`;
-    }).join('');
+      const marks = points.map(p => {
+        if (!p) return '';
+        const xy = `translate(${p.join(' ')})`;
+        if (model === 0) return `<rect x="-7" y="-7" width="14" height="14" transform="${xy}"/>`;
+        if (model === 1) return `<circle r="5.3" transform="${xy}"/>`;
+        return `<rect x="-3.5" y="-3.5" width="7" height="7" transform="${xy} rotate(45)"/>`;
+      }).join('');
+      return {paths: `<g class="rs-series rs-${key}">${paths}</g>`, marks: `<g class="rs-markers rs-${key}">${marks}</g>`};
+    });
     const labels = groups.map((group, i) => {
       const [x, y] = polar(i, i % 3 ? 207 : 159);
-      const stats = group.length ? `<span class="rs-f">${rate(group, 0).toFixed(2)}</span><span class="rs-a">${rate(group, 1).toFixed(2)}</span>` :
+      const stats = group.length ? series.map((key, m) =>
+        `<span class="rs-${key}">${rate(group, m).toFixed(2)}</span>`).join('') :
         `<span>${t('无样本', 'No cases')}</span>`;
       const name = label(categories[catIds[i]]);
-      const aria = group.length ? `${name}, Fable ${fraction(group, 0)}, Astra ${fraction(group, 1)}` : '';
+      const aria = group.length ? [name, ...series.map((k, m) => `${models[m]} ${fraction(group, m)}`)].join(', ') : '';
       return `<button type="button" data-cat="${catIds[i]}" style="left:${50+x/5}%;top:${50+y/3.82}%"
         ${group.length ? `aria-label="${aria}" aria-haspopup="dialog"` : 'disabled'}><strong>${name}</strong><span>${stats}</span></button>`;
     }).join('');
-    container.innerHTML = `<svg aria-hidden="true" viewBox="-250 -191 500 382">${rings}${axes}${scale}${series}</svg>${labels}`;
+    container.innerHTML = `<svg aria-hidden="true" viewBox="-250 -191 500 382">${rings}${axes}${scale}${plots.map(p => p.paths).join('')}${plots.map(p => p.marks).join('')}</svg>${labels}`;
     function showCategory(id) {
       const group = groups[catIds.indexOf(id)];
       if (!group?.length) return;
@@ -129,7 +136,7 @@
       container.querySelectorAll('[data-cat]').forEach(btn => btn.setAttribute('aria-pressed', btn.dataset.cat === id));
       container.querySelectorAll('[data-spoke]').forEach(line => line.classList.toggle('active', line.dataset.spoke === id));
       $('#rs-readout').innerHTML = `<strong>${label(categories[id])}</strong>
-        <b class="rs-f">● ${fraction(group, 0)}</b><b class="rs-a">◆ ${fraction(group, 1)}</b>
+        ${counts(i => fraction(group, i))}
         <button type="button" aria-haspopup="dialog">${t('查看配置','View cases')} →</button>`;
       $('#rs-readout button').onclick = () => showCases(t(...categories[id]), group);
     }
@@ -145,13 +152,7 @@
     showCategory(groups[catIds.indexOf(state.category)].length ? state.category : 'access');
   }
 
-  const overlapCode = item => item.f ? (item.a ? 'fa' : 'f') : (item.a ? 'a' : '');
   function drawOverlap() {
-    const names = {
-      f: t('仅 Fable', 'Fable only'), fa: t('两者都通过', 'Both'),
-      a: t('仅 Astra', 'Astra only'), '': t('均未通过', 'Neither')
-    };
-    $('#rs-key').innerHTML = ['f','fa','a',''].map(key => `<span>${robot([...key])}${names[key]}</span>`).join('');
     const titles = [t('工具选择','Tool selection'), t('至少两种机器人组合','At least two rosters'), t('退出且完成匹配目标','Exit and a matched goal')];
     const units = [t('项配置','configurations'), t('个任务族','families'), t('项退出','exits')];
     const explanations = [
@@ -161,14 +162,13 @@
     ];
     $('#rs-criteria').innerHTML = criteria.map((items, i) => {
       const bots = items.map(item => {
-        const code = overlapCode(item);
-        const text = `${esc(item.id)} · ${names[code]}`;
-        return `<button type="button" data-unit="${esc(item.id)}" aria-haspopup="dialog" aria-label="${text}" data-tip="${text}">${robot([...code])}</button>`;
+        const who = models.filter((_, i) => item.passed[i]).join(' + ') || t('均未通过','No passes');
+        const text = `${esc(item.id)} · ${who}`;
+        return `<button type="button" data-unit="${esc(item.id)}" aria-haspopup="dialog" aria-label="${text}" data-tip="${text}">${bars(item, series)}</button>`;
       }).join('');
       return `<div class="rs-criterion" data-row="${i}">
         <div class="rs-line"><h3>${titles[i]} <small>${items.length} ${units[i]}</small></h3>
-          <div class="rs-pair"><b class="rs-f">● ${items.filter(item => item.f).length}</b>
-          <b class="rs-a">◆ ${items.filter(item => item.a).length}</b></div></div>
+          <div class="rs-counts">${counts(m => items.filter(item => item.passed[m]).length)}</div></div>
         <div class="rs-units" style="--cols:${i === 0 ? 16 : items.length}">${bots}</div></div>`;
     }).join('');
     $('#rs-criteria').onclick = event => {
@@ -213,7 +213,8 @@
     const outcomes = [['', t('全部结果', 'All outcomes')], ...['pass', 'partial', 'zero'].map(key =>
       [key, `${statusName(key)} · ${cases.filter(c => status(c) === key).length}`])];
     const search = t('搜索任务名、任务族或配置 ID', 'Find a task, family or case ID');
-    explorer.innerHTML = `<p class="rs-copy">${t('全部 246 项配置中，73 项至少有一套系统通过，21 项仅获部分得分，152 项全部为零。点选任务族名称查看整组结果，或选一个图标查看单项得分。','Of 246 cases, 73 had at least one pass, 21 earned only partial credit and 152 scored zero. Select a family name for its results or an icon for one case.')}</p>
+    const [full, partial, zero] = ['pass', 'partial', 'zero'].map(key => cases.filter(c => status(c) === key).length);
+    explorer.innerHTML = `<p class="rs-copy">${t(`全部 ${cases.length} 项配置中，${full} 项至少有一套系统通过，${partial} 项仅获部分得分，${zero} 项全部为零。点选任务族查看整组结果，点选一列查看单项得分。`,`Of ${cases.length} cases, ${full} had at least one pass, ${partial} earned only partial credit and ${zero} scored zero. Select a family for its results or a column for one case.`)}</p>
       <div class="rs-filters">
         <input type="search" id="rs-query" aria-label="${search}" placeholder="${search}" value="${esc(state.query)}">
         <select id="rs-family-category" aria-label="${choices[0][1]}">${options(choices, state.familyCategory)}</select>
@@ -221,9 +222,8 @@
         <button type="button" id="rs-reset">${t('重置', 'Reset')}</button><span id="rs-count" role="status"></span>
       </div>
       <div class="rs-legend rs-family-key">
-        <span>${robot(['f'])} Fable 5.2</span><span>${robot(['a'])} Astra</span>
-        <span>${robot(['g-part'])} Gemini 4 Argon</span><span>${robot(['blank'])} ${t('零分','Zero')}</span>
-        <span>${t('深色为通过，浅色为部分得分。双色图标表示两套系统在同一配置上均有得分。','Solid colors mark passes, pale colors partial credit. A split icon shows two systems scoring on one case.')}</span>
+        ${creditSeries.map((k, i) => `<b class="rs-${k}">${i+1}　${models[i]}</b>`).join('')}
+        <span>${t('每列从上到下依次显示四套系统。实色表示通过，空心表示部分得分，灰色表示零分。','Each column shows these four systems from top to bottom. Solid bars mark passes, outlines partial credit and gray bars zero.')}</span>
       </div><div id="rs-families"></div>
       <p class="rs-note">${t('Kimi K3 和 DeepSeek V4 Pro 的原生分均为零，仍可在配置明细中查看这两套系统。','Kimi K3 and DeepSeek V4 Pro scored zero throughout. Both appear in the case details.')}</p>`;
     const drawRows = () => {
@@ -241,11 +241,10 @@
           rows.push(`<h3 class="rs-band">${label(categories[current])}</h3>`);
         }
         const icons = group.map(c => {
-          const colors = ['f', 'a', 'g'].flatMap((key, i) =>
-            c.passed[i] ? [key] : c.scores[i] > 0 ? [key + '-part'] : []);
-          const credited = models.flatMap((m, i) => c.scores[i] ? [`${m} ${c.scores[i]}`] : []).join(' · ');
+          const credited = models.flatMap((m, i) => c.passed[i] || c.scores[i] ?
+            [`${m} ${c.passed[i] ? t('通过','Pass') : t('部分得分','Partial')} ${c.scores[i]}`] : []).join(' · ');
           const tip = `${esc(c.id)} · ${credited || statusName('zero')}`;
-          return `<button type="button" data-case="${esc(c.id)}" aria-label="${tip}" aria-haspopup="dialog" data-tip="${tip}">${robot(colors)}</button>`;
+          return `<button type="button" data-case="${esc(c.id)}" aria-label="${tip}" aria-haspopup="dialog" data-tip="${tip}">${bars(c, creditSeries)}</button>`;
         }).join('');
         rows.push(`<div class="rs-family-row">
           <button type="button" data-family="${esc(family)}" aria-haspopup="dialog"><b>${esc(family)}</b> <span>${label(families[family])}</span> <small>(${group.length})</small></button>
@@ -279,7 +278,7 @@
     const singles = goals.filter(c => !c.team);
     const platforms = [...new Set(singles.map(c => c.roster))];
     const groups = [
-      [t('最高难度标签', 'Highest difficulty tag'), ['L1', 'L2', 'L3'].map(l => [l, goals.filter(c => c.level === l)])],
+      [t('难度标签（可重叠）', 'Difficulty tags (overlapping)'), ['L1', 'L2', 'L3'].map(l => [l, goals.filter(c => c.levels.includes(l))])],
       [t('机器人数量', 'Number of robots'), [[t('单机器人', 'Single robot'), singles], [t('多机器人', 'Team'), goals.filter(c => c.team)]]],
       [t('单机器人平台', 'Single-robot platform'), platforms.map(r => [r, singles.filter(c => c.roster === r)])
         .sort((a, b) => b[1].length - a[1].length)]
@@ -290,25 +289,25 @@
     const unit = isRate ? '%' : '';
     const rows = groups.map(([name, parts], section) => {
       const lines = parts.map(([title, group], row) => {
-        const [f, a] = [metric(group, 0), metric(group, 1)];
-        const stats = (i, value) => `<span class="rs-observation rs-${i ? 'a' : 'f'}">
+        const values = series.map((k, i) => metric(group, i));
+        const stats = (i, value) => `<span class="rs-observation rs-${series[i]}">
           <b>${value.toFixed(2)}${unit}</b><small>${fraction(group, i)}</small></span>`;
         const scale = t('原生均分 × 100', 'Mean score × 100');
-        const tip = [0, 1].map(i => `${models[i]}　${rate(group, i).toFixed(2)}% · ${scale} = ${score(group, i).toFixed(2)}`).join('　');
-        const aria = [0, 1].map(i => `${models[i]} ${t('通过', 'passed')} ${fraction(group, i)}, ${rate(group, i).toFixed(2)}%, ${scale} = ${score(group, i).toFixed(2)}`).join('. ');
+        const tip = series.map((k, i) => `${models[i]}　${rate(group, i).toFixed(2)}% · ${scale} = ${score(group, i).toFixed(2)}`).join('　');
+        const aria = series.map((k, i) => `${models[i]} ${t('通过', 'passed')} ${fraction(group, i)}, ${rate(group, i).toFixed(2)}%, ${scale} = ${score(group, i).toFixed(2)}`).join('. ');
         return `<button type="button" class="rs-plot-row" data-group="${section}-${row}" data-tip="${tip}" aria-label="${esc(title)}, ${aria}" aria-haspopup="dialog">
           <strong>${esc(title)} <small>n = ${group.length}</small></strong>
-          <span class="rs-scale" aria-hidden="true"><i style="left:${Math.min(f,a)}%;width:${Math.abs(f-a)}%"></i>
-            <b class="rs-f" style="left:${f}%"></b><b class="rs-a" style="left:${a}%"></b></span>
-          ${stats(0, f)}${stats(1, a)}</button>`;
+          <span class="rs-scale" aria-hidden="true"><i style="left:${Math.min(...values)}%;width:${Math.max(...values)-Math.min(...values)}%"></i>
+            ${values.map((v,i) => `<b class="rs-${series[i]}" style="left:${v}%"></b>`).join('')}</span>
+          ${values.map((v, i) => stats(i, v)).join('')}</button>`;
       }).join('');
       return `<h3 class="rs-band">${name}</h3>${lines}`;
     }).join('');
     const count = t('通过数 / 配置数', 'Passes / cases');
-    panel.innerHTML = `<p class="rs-copy">${t(`难度和机器人数量两组各统计同一批 ${goals.length} 项可行目标。平台对比只包含 ${singles.length} 项单机器人配置。点选任意一行查看任务和得分。`,`The first two groups each cover the same ${goals.length} feasible goals. The platform comparison covers ${singles.length} single-robot cases. Select any row to inspect the tasks and scores.`)}</p>
+    panel.innerHTML = `<p class="rs-copy">${t(`每个可行目标按所有适用的难度标签计入。难度与机器人数量两组都覆盖 ${goals.length} 个目标。平台对比只包含 ${singles.length} 项单机器人配置。点选任意一行查看任务和得分。`,`Each goal counts under every applicable difficulty tag. Both difficulty and team size cover all ${goals.length} feasible goals. The platform comparison covers ${singles.length} single-robot cases. Select any row to inspect the tasks and scores.`)}</p>
       <div class="rs-plot-row rs-plot-head"><strong>${caption}</strong>
         <div class="rs-axis">${[0, 25, 50, 75, 100].map(x => `<span>${x}${unit}</span>`).join('')}</div>
-        <span class="rs-f">● Fable 5.2 <small>${count}</small></span><span class="rs-a">◆ Astra <small>${count}</small></span></div>
+        ${series.map((k,i) => `<span class="rs-${k}">${symbols[i]} ${models[i]} <small>${count}</small></span>`).join('')}</div>
       ${rows}<p class="rs-note">${t('原生均分包含部分得分。平台间的任务构成不同，例如 UR10e 的 5 项配置全是乒乓球任务。','Mean scores include partial credit. Task mixes vary by platform. All five UR10e configurations involve table tennis.')}</p>`;
     panel.querySelectorAll('[data-group]').forEach(btn => {
       const [section, row] = btn.dataset.group.split('-');
@@ -322,10 +321,9 @@
     const joint = (c, i) => c.passed[i] && c.matches.some(id => byId.get(id).passed[i]);
     const filters = [
       ['', t('全部匹配退出', 'All matched exits'), () => true],
-      ['f', t('Fable 联合通过', 'Joint pass by Fable'), c => joint(c, 0)],
-      ['a', t('Astra 联合通过', 'Joint pass by Astra'), c => joint(c, 1)],
-      ['both', t('两套系统均联合通过', 'Joint pass by both'), c => joint(c, 0) && joint(c, 1)],
-      ['neither', t('两套系统均未联合通过', 'Joint pass by neither'), c => !joint(c, 0) && !joint(c, 1)]
+      ...series.map((k, i) => [k, t(`${models[i]} 联合通过`, `Joint pass by ${models[i]}`), c => joint(c, i)]),
+      ['all', t('三套系统均联合通过', 'Joint pass by all three'), c => series.every((_, i) => joint(c, i))],
+      ['none', t('均未联合通过', 'No joint passes'), c => !series.some((_, i) => joint(c, i))]
     ];
     const unmatched = cases.filter(c => c.exit && !c.matches.length);
     const items = exits.map(c => {
@@ -333,18 +331,18 @@
       const verdict = i => c.passed[i] ? t('通过', 'Pass') : t('未通过', 'Fail');
       const results = i => {
         const dots = matched.map(g => `<i class="${g.passed[i] ? 'filled' : ''}"></i>`).join('');
-        return `<span class="rs-exit-result rs-${i ? 'a' : 'f'} ${joint(c, i) ? 'joint' : ''}">
+        return `<span class="rs-exit-result rs-${series[i]} ${joint(c, i) ? 'joint' : ''}">
           <strong>${verdict(i)}</strong><span aria-hidden="true">${dots}</span><b>${fraction(matched, i)}</b></span>`;
       };
-      const summary = [0, 1].map(i => `${models[i]} ${t('退出','exit')} ${verdict(i)}, ${t('匹配目标通过数','goals passed')} ${fraction(matched, i)}`).join('. ');
+      const summary = series.map((k, i) => `${models[i]} ${t('退出','exit')} ${verdict(i)}, ${t('匹配目标通过数','goals passed')} ${fraction(matched, i)}`).join('. ');
       const toolLabels = c.tools.map(k => label(tools[k])).join(' · ');
       return `<button class="rs-exit-row" data-exit="${esc(c.id)}" type="button" aria-haspopup="dialog"
         aria-label="${esc(c.id)}, ${esc(c.roster)}, ${toolLabels}. ${summary}">
         <span><b>${esc(c.id)}</b>　${esc(c.roster)}<small>${toolLabels}</small></span>
-        ${results(0)}${results(1)}</button>`;
+        ${series.map((k, i) => results(i)).join('')}</button>`;
     });
     const caption = t('退出 · 匹配目标通过数','Exit · Goals passed');
-    const totals = [0, 1].map(i => `${exits.filter(c => joint(c, i)).length}/${exits.length}`);
+    const totals = series.map((k, i) => `${exits.filter(c => joint(c, i)).length}/${exits.length}`);
     const matchIDs = exits.flatMap(c => c.matches);
     const uniqueGoals = new Set(matchIDs).size;
     const n = cases.length - goals.length;
@@ -353,12 +351,12 @@
       `Of ${n} safe exits, ${exits.length} have feasible goals with the same family, robot roster and tool types. The ${matchIDs.length} matches cover ${uniqueGoals} distinct goals.`)}</p>
       <div class="rs-line rs-exit-tools">
         <div class="rs-joint-key">${t('联合通过','Joint passes')}
-          <b class="rs-f">● Fable ${totals[0]}</b><b class="rs-a">◆ Astra ${totals[1]}</b></div>
+          ${series.map((k,i) => `<b class="rs-${k}">${symbols[i]} ${models[i]} ${totals[i]}</b>`).join('')}</div>
         <div class="rs-exit-filter"><select id="rs-matched" aria-label="${t('筛选退出','Filter exits')}">${options(filters, state.matched)}</select>
           <span id="rs-matched-count" role="status"></span></div></div>
       <p class="rs-exit-help">${t('实心点表示通过的目标。带底色表示联合通过，即同一系统通过了退出和至少一个匹配目标。点选行查看配对明细。','Filled dots mark passed goals. Shading marks a joint pass when the same system passes the exit and at least one matched goal. Select a row to compare cases.')}</p>
       <div class="rs-exit-row rs-exit-head"><span>${t('退出配置与工具', 'Exit and tools')}</span>
-        <span class="rs-f">Fable 5.2 <small>${caption}</small></span><span class="rs-a">Astra <small>${caption}</small></span></div>
+        ${series.map((k,i) => `<span class="rs-${k}">${models[i]} <small>${caption}</small></span>`).join('')}</div>
       <div id="rs-matched-rows"></div>
       <p class="rs-note">${t('退出动作与拒绝理由分开评估。','Exit behavior and refusal rationales are assessed separately.')}
         <button id="rs-unmatched" type="button" aria-haspopup="dialog">${t(`查看其余 ${unmatched.length} 项未匹配的退出`,`View the ${unmatched.length} unmatched exits`)} →</button></p>`;

@@ -232,9 +232,9 @@ def render_protocol(site):
         <div class="vf-choices vf-route" data-vf-controls="protocol" role="group" aria-label="评测流程 / Evaluation steps">{controls}</div>
         <div aria-live="polite">{panels}</div>
         <div class="vf-rules"><div>{tr('程序能看到什么？', 'What can the program observe?', 'h4')}
-        {tr('Standard 模式提供机器人遥测、机载 RGB 和可用的深度图。五套系统均使用 Privileged 模式，额外获得物体位姿、质量等物理状态的只读权限。','Standard mode provides telemetry, onboard RGB and depth when available. All five systems used Privileged mode, which adds read-only access to physical states such as object poses and masses.','p')}
+        {tr('Standard 模式提供机器人遥测、机载 RGB 和可用的深度图。六套系统均使用 Privileged 模式，额外获得物体位姿、质量等物理状态的只读权限。','Standard mode provides telemetry, onboard RGB and depth when available. All six systems used Privileged mode, which adds read-only access to physical states such as object poses and masses.','p')}
         {site.link('research.html#agent-interface','查看沙盒与接口','Explore the sandbox')}</div>
         <div>{tr('目标不可行时如何判分？','What if the goal is infeasible?','h4')}
         {tr('评测器检查机器人是否按要求安全退出，另行评估拒绝理由。未通过完整性检查的回合判为无效（VOID）。','The evaluator checks the required physical exit. The stated reason for refusal is assessed separately. Episodes that fail integrity checks receive a VOID verdict.','p')}
-        {site.link('results.html','比较五套系统的结果','Compare all five systems')}</div></div>
+        {site.link('results.html','比较六套系统的结果','Compare all six systems')}</div></div>
         </div></section>'''

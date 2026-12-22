@@ -182,8 +182,8 @@
       "input_en": "The updated simulation state.",
       "output_zh": "程序按观测模式请求的信息。",
       "output_en": "Information requested by the program within its observation mode.",
-      "boundary_zh": "五套系统均使用特权模式，但各程序提供给模型的信息可能不同。",
-      "boundary_en": "All five systems used Privileged mode. Their programs selected which observations reached the model.",
+      "boundary_zh": "六套系统均使用特权模式。各程序决定向模型提供哪些观测。",
+      "boundary_en": "All six systems used Privileged mode. Their programs selected which observations reached the model.",
       "example_zh": "比较桥板位姿和底盘朝向，判断是否需要先调正车身。",
       "example_en": "The board pose and base heading can indicate whether R1 needs to realign."
     },

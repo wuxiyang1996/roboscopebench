@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST_DATA = ROOT/'dist/data'
-# In-scope configurations and valid native results for each campaign.
+# Historical campaigns in the preserved model-case-results.csv export.
 MODEL_COVERAGE = {
     'Fable 5.2': (246, 246),
     'Astra': (246, 246),
@@ -39,20 +39,30 @@ def check_results_page(matrix, catalog):
     assert 'href="/robo-si-results/data/roboscope-results.csv"' in html
     payload = json.loads(re.search(r'<script type="application/json" id="rs-data">(.*?)</script>', html, re.S).group(1))
     models = payload['models']
-    assert len(models) == 5 and set(models) == {name for name, (_, n) in MODEL_COVERAGE.items() if n == len(catalog)}
+    assert models == ['Astra 6.3', 'Fable 5.2', 'Astra 6', 'Gemini 4 Argon', 'Kimi K3', 'DeepSeek V4 Pro']
     cases = payload['cases']
     rows = read_csv(DIST_DATA/'roboscope-results.csv')
     assert len(cases) == len(rows) == len(catalog)
     assert {case['id'] for case in cases} == set(catalog)
-    native = {(r['model'], r['case']): r for r in matrix}
+    native = {('Astra 6' if r['model'] == 'Astra' else r['model'], r['case']): r for r in matrix}
+    new = read_csv(ROOT/'site/content/astra63-results.csv')
+    assert len(new) == len(catalog) and {r['case'] for r in new} == set(catalog)
+    assert set(new[0]) == {'case', 'score', 'pass'}
+    for r in new:
+        native['Astra 6.3', r['case']] = {'native_score': r['score'], 'native_success': r['pass']}
+    facets = json.loads((DIST_DATA/'task-facets.json').read_text(encoding='utf-8'))['records']
     for case, row in zip(cases, rows):
         cid = case['id']
         assert row['case'] == cid and row['family'] == case['family'] == catalog[cid]
+        assert case['levels'] == row['difficulty_tags'].split('|') == [l.upper() for l in facets[cid]['difficulty']], cid
+        assert row['highest_difficulty'] == case['level'] == max(case['levels'])
         scores = [float(native[m, cid]['native_score']) for m in models]
         passed = [native[m, cid]['native_success'] == 'True' for m in models]
         assert case['scores'] == scores == [float(row[m]) for m in models], cid
         assert case['passed'] == passed and [row[m + '_pass'] for m in models] == [str(int(p)) for p in passed], cid
 
+    assert [sum(c['passed'][i] for c in cases) for i in range(len(models))] == [96, 63, 27, 0, 0, 0]
+    assert '39.02%' in (dist/'index.html').read_text(encoding='utf-8')
     ranking = re.search(r'<table class="rs-matrix".*?</table>', html, re.S).group(0)
     assert ranking.count('<img ') == len(models) and all(name in ranking for name in models)
     assets = json.loads((ROOT/'site/content/leaderboard-brand-assets.json').read_text())['assets']

@@ -1,18 +1,14 @@
 """Interactive research questions, episode evaluation and sandbox diagrams."""
-import csv
 from html import escape
-from pathlib import Path
 
-from benchmark_data import MODELS
+from benchmark_data import benchmark_data
 
 
-def measured_cases(ids):
+def measured_cases(site, ids):
     """Use the same retained success flags as the results page, never the example traces."""
-    source = Path(__file__).resolve().parents[1] / 'site/content/model-case-results.csv'
-    with source.open(encoding='utf-8-sig', newline='') as stream:
-        passed = {(r['case'], r['model']): r['native_success'] == 'True'
-                  for r in csv.DictReader(stream) if r['case'] in ids and r['status'] == 'valid'}
-    return {cid: [(name, passed[cid, name]) for name in MODELS] for cid in ids}
+    data = benchmark_data(site)
+    return {case['id']: list(zip(data['models'], case['passed'], strict=True))
+            for case in data['cases'] if case['id'] in ids}
 
 
 def question_panel(question, results, tr, link, player):
@@ -90,7 +86,8 @@ def question_panel(question, results, tr, link, player):
       </article>"""
 
 
-def render_research(p, interactive, tr, link, external, categories, player):
+def render_research(site, p, interactive):
+    tr, link, player = site.tr, site.link, site.player
     sections = {s['id']: s for s in p['sections']}
 
     def body(sid):
@@ -107,7 +104,7 @@ def render_research(p, interactive, tr, link, external, categories, player):
         return '<p class="section-kicker">'+number+'</p>'+tr(s['title_zh'], s['title_en'], 'h2')
 
     questions = [sections[sid] for sid in ('rq1', 'rq2', 'rq3')]
-    measured = measured_cases([q['case'] for q in questions])
+    measured = measured_cases(site, {q['case'] for q in questions})
     tabs, panels = '', ''
     for question in questions:
         sid = question['id']
@@ -139,7 +136,7 @@ def render_research(p, interactive, tr, link, external, categories, player):
     ]
     toc = ''.join(anchor(*item) for item in toc_items)
     categories_html = ''.join(link('tasks/categories/'+c['id']+'.html', c['title_zh'], c['title_en'], '')
-                              for c in categories)
+                              for c in site.CONFIG['categories'])
     classes = [
         ('直接完成', 'Direct', '机器人的自身能力足以完成任务。', 'The robot can complete the task using its native capabilities.'),
         ('借助工具或协作', 'Assisted', '需要工具、工具组合或其他机器人的协助。', 'Success requires a tool, a combination of tools or help from another robot.'),
@@ -169,7 +166,7 @@ def render_research(p, interactive, tr, link, external, categories, player):
           </section>
           <section class="research-section" id="agent-interface">
             {heading('agent-interface','04 / EXECUTION')}
-            {tr('以 H4-B01.W 为例，选择流程中的环节，查看 R1 如何根据反馈调整动作。五套系统均使用特权模式。', 'Select a component to see how R1 can use feedback during H4-B01.W. All five systems used Privileged mode.', 'p')}
+            {tr('以 H4-B01.W 为例，选择流程中的环节，查看 R1 如何根据反馈调整动作。六套系统均使用特权模式。', 'Select a component to see how R1 can use feedback during H4-B01.W. All six systems used Privileged mode.', 'p')}
             {episode_diagram(interactive, tr, anchor)}
             <details class="research-details">
               <summary>{tr('标准与特权模式有什么区别？','How do Standard and Privileged modes differ?')}</summary>

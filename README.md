@@ -19,7 +19,7 @@ This repository hosts the bilingual RoboScopeBench site and reference videos. Th
 
 The site presents **246 recorded configurations across 29 families and six categories**. The original download lists 247 public configuration IDs. The paused F3 design remains in the source catalog. Videos are encoded at 8× and play at the browser's normal rate.
 
-Start with one demo per category on the homepage or browse all 29 families in the gallery. Each configuration links to the five measured scores on the results page. Videos support inline controls and fullscreen, use same-origin MP4 URLs, and are prepared from the selected Nyx originals at up to 1080p. Native 720p recordings retain their original resolution.
+Start with one demo per category on the homepage or browse all 29 families in the gallery. Each configuration links to the six measured scores on the results page. Videos support inline controls and fullscreen, use same-origin MP4 URLs, and are prepared from the selected Nyx originals at up to 1080p. Native 720p recordings retain their original resolution.
 
 Each of the 246 tasks lists its embodiment, tools, task features and applicable difficulty levels. A task that tests both a basic action and independent planning appears under both L1 and L2. A bilingual note explains each tag using the original scene. The 14 original tool-scene layers appear separately.
 
@@ -42,7 +42,8 @@ Each video presents a reference execution, with its goal, scene conditions and d
 | `tools/import_leaderboard.py` | Import a local result bundle without rerunning experiments |
 | `tools/import_workspace_results.py` | Import verified native scores across all retained Astra campaigns |
 | `tools/workspace_leaderboard_page.py` | Export Astra scores and verification evidence |
-| `tools/benchmark_data.py`, `tools/benchmark_page.py` | Validate and render the five-system paper results and downloadable CSV |
+| `tools/benchmark_data.py`, `tools/benchmark_page.py` | Validate and render the six-system paper results and downloadable CSV |
+| `tools/import_astra63.py`, `site/content/astra63-results.csv` | Reproduce the public Astra 6.3 scores and pass flags from the December 21 archive |
 | `site/content/benchmark-rosters.csv` | Controlled robot rosters in paper figure order |
 | `tools/build_site.py` | Generate the publishable `dist/` directory |
 
@@ -65,9 +66,13 @@ The published site contains task descriptions, research questions, interactive b
 
 See [maintenance instructions](docs/MAINTAINING.md) for content ownership, validation, provenance, and publication.
 
-## Result snapshot (2026-11-29)
+## Paper results (2026-12-21)
 
-The Astra snapshot reconciles all 246 unique Astra tasks across the local campaigns, repair evaluations and archived remote results. The original remote bundle alone covered 99 tasks and omitted the subsequent local runs. The full inventory preserves each selected result's campaign, reasoning effort, source hashes, native score and 0–100 stage score where available. Current counts are derived from `site/content/leaderboard.json`; they are not fixed in the page generator.
+The [results page](https://wuxiyang1996.github.io/robo-si-results/results.html) compares the six systems with complete evaluations on all 246 configurations. Astra 6.3 passed 96 of 246 cases (39.02%). Astra 6, labeled `Astra` in earlier exports, passed 27 (10.98%). The [per-configuration CSV](https://wuxiyang1996.github.io/robo-si-results/data/roboscope-results.csv) preserves each system's native scores and pass flags separately.
+
+## Historical result snapshot (2026-11-29)
+
+The Astra 6 snapshot reconciles all 246 unique Astra tasks across the local campaigns, repair evaluations and archived remote results. The original remote bundle alone covered 99 tasks and omitted the subsequent local runs. The full inventory preserves each selected result's campaign, reasoning effort, source hashes, native score and 0–100 stage score where available. The counts below come from `site/content/leaderboard.json`.
 
 Missing and invalid scores stay empty in CSV and `null` in JSON. The fraction of confirmed successes over 246 is labelled a lower bound until every task has a valid score. Stage means show their actual denominator and never fill missing values with zero. The aggregate includes different providers, high/xhigh settings and retries, and is not a fixed-budget single-pass leaderboard run.
 

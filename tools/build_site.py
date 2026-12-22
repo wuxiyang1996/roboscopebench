@@ -297,7 +297,7 @@ def task_card(r,single=False):
       </details>
       <div class="task-foot">
         {link(family_url(family),f'任务族 {family}',f'Family {family}','task-family-link')}
-        {link('results.html?case='+rid+'#explore','查看五套系统得分','Compare five scores')}
+        {link('results.html?case='+rid+'#explore','查看六套系统得分','Compare six scores')}
       </div></article>'''
 
 def toolbar(records):
@@ -426,7 +426,7 @@ def documents():
         body=breadcrumbs([('',p['title_zh'],p['title_en'])])
         if name=='research':
             interactive=json.loads((SOURCE/'content/research_interactive.json').read_text(encoding='utf-8'))
-            body+=render_research(p,interactive,tr,link,external,CONFIG['categories'],player)
+            body+=render_research(sys.modules[__name__],p,interactive)
         else:
             body+=render_guide(p)
         page(name+'.html',p['title_zh'],p['title_en'],p['lead_zh'],body,active=name)

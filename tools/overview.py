@@ -1,5 +1,6 @@
 """Interactive rendering of the paper's Fig. 2, using the published gallery as the census."""
 from math import cos, sin, pi
+from benchmark_data import benchmark_data
 
 COLORS = ('#16786d', '#4472a3', '#985886', '#b35a37', '#7466ac', '#9d7626')
 STAGES = [
@@ -103,6 +104,11 @@ def wheel(site):
 
 def overview(site):
     tr, link = site.tr, site.link
+    paper = benchmark_data(site)
+    model = paper['models'].index('Astra 6.3')
+    count = sum(case['passed'][model] for case in paper['cases'])
+    total = len(paper['cases'])
+    rate = f'{count / total:.2%}'
     facts = [('246','任务配置','Configurations','benchmark.html#atlas'),('29','任务族','Task families','#atlas-wheel'),
              ('9','机器人平台','Robot platforms','benchmark.html#platforms'),('224','可行目标','Feasible goals','results.html#robots'),
              ('22','安全退出任务','Safe exits','benchmark.html#matches')]
@@ -120,6 +126,9 @@ def overview(site):
         <h1 lang="en">{site.e(site.NAME)} <span>{site.e(site.CONFIG['paper_subtitle'])}</span></h1>
         {tr(site.CONFIG['intro_zh'],site.CONFIG['intro_en'],'p','class="lead"')}
         <div class="hero-actions">{link('benchmark.html','探索基准设计','Explore the benchmark','button')}{link('results.html','查看实验结果','View results','button secondary')}</div>
+        <a class="opening-result" data-local href="{site.local('results.html#scores')}">
+          <b>Astra 6.3</b> {tr(f'通过 {count}/{total} 项配置（{rate}）',f'Passed {count}/{total} configurations ({rate})')}
+          <span aria-hidden="true">→</span></a>
       </div>{stage_view(site)}</section></div>
       <div class="wrap fact-row">{stats}</div>
       <section class="wrap questions-preview"><div class="section-head"><div><p class="eyebrow">RESEARCH QUESTIONS</p>

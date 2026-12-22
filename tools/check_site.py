@@ -392,7 +392,7 @@ def main():
         if not doc.cards:continue
         targets=[urlsplit(link) for link in doc.links if link.startswith(PREFIX+'results.html?case=')]
         linked=[parse_qs(u.query).get('case',[''])[0] for u in targets if u.fragment=='explore']
-        require(linked==[card['id'] for card in doc.cards],f'{rel}: every configuration should link to its own five scores')
+        require(linked==[card['id'] for card in doc.cards],f'{rel}: every configuration should link to its own scores')
     require(not (root/'data/browser-review.json').exists() or build['browser_visual_qa']!='source_changed_since_review',
             'A browser review for outdated sources should not be published.')
     page_sources=json.loads((REPO/'site/content/pages.json').read_text(encoding='utf-8'))

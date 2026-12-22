@@ -23,11 +23,12 @@ def export_data(site, data):
     writer = csv.writer(out)
     writer.writerow(['case', 'family', 'category', 'objective', 'roster', 'highest_difficulty',
                      'tool_selection', 'tools', 'matched_goals', *data['models'],
-                     *(name + '_pass' for name in data['models'])])
+                     *(name + '_pass' for name in data['models']), 'difficulty_tags'])
     for case in data['cases']:
         writer.writerow([case['id'], case['family'], case['category'], 'exit' if case['exit'] else 'goal',
                          case['roster'], case['level'], int(case['toolSelection']), '|'.join(case['tools']),
-                         '|'.join(case['matches']), *case['scores'], *map(int, case['passed'])])
+                         '|'.join(case['matches']), *case['scores'], *map(int, case['passed']),
+                         '|'.join(case['levels'])])
     target = site.OUT / 'data/roboscope-results.csv'
     target.write_bytes(out.getvalue().encode('utf-8-sig'))
 
@@ -42,8 +43,9 @@ def main_table(site, data):
         groups.append((*labels, [c for c in cases if c['category'] == key]))
     head = ''.join(f'<th scope="col">{tr(zh, en)}<small>n = {len(group)}</small></th>'
                    for zh, en, group in groups)
-    scores = [[mean(c['scores'][i] for c in group) * 100 for i in range(5)] for _, _, group in groups]
-    rates = [[mean(c['passed'][i] for c in group) * 100 for i in range(5)] for _, _, group in groups]
+    indices = range(len(data['models']))
+    scores = [[mean(c['scores'][i] for c in group) * 100 for i in indices] for _, _, group in groups]
+    rates = [[mean(c['passed'][i] for c in group) * 100 for i in indices] for _, _, group in groups]
 
     def number(col, i):
         def value(kind, values, unit):
@@ -57,7 +59,8 @@ def main_table(site, data):
 
     rows = []
     for i, model in enumerate(data['models']):
-        logo = site.asset('assets/logo-' + BRANDS[model][1] + '.svg')
+        brand = 'Astra' if model.startswith('Astra ') else model
+        logo = site.asset('assets/logo-' + BRANDS[brand][1] + '.svg')
         cells = ''.join(f'<td>{number(j, i)}</td>' for j in range(len(groups)))
         rows.append(f'<tr><th scope="row"><img alt="" width="18" height="18" src="{logo}">{model}</th>{cells}</tr>')
     avg = ''.join(f'<td>{number(j, None)}</td>' for j in range(len(groups)))
@@ -113,32 +116,32 @@ def render_benchmark(site):
         <script defer src="{site.asset("assets/results.js")}"></script>'''
     title = (site.NAME + ' 实验结果', site.NAME + ' results')
     header = f'''<header class="rs-intro">
-        <div><p class="eyebrow">{tr('5 套系统　/　29 个任务族　/　246 项配置','5 systems　/　29 families　/　246 configurations')}</p>
+        <div><p class="eyebrow">{tr('6 套系统　/　29 个任务族　/　246 项配置','6 systems　/　29 families　/　246 configurations')}</p>
         {tr(*title,'h1')}</div>
         <a class="rs-download" download href="{site.local('data/roboscope-results.csv')}"><svg aria-hidden="true" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 2v10m-4-4 4 4 4-4M3 12v5h14v-5"/></svg>{tr('下载 CSV','Download CSV')}</a>
         </header>
-        {tr('Fable 5.2 通过了 63 项配置，Astra 通过了 27 项。两者各通过 12 项安全退出，其中 8 项重合。36 项的差距全部来自可行目标。',
-            'Fable 5.2 passed 63 configurations and Astra passed 27. Each passed 12 safe exits, with eight in common. Feasible goals accounted for the entire 36-pass gap.',
+        {tr('Astra 6.3 通过了 96 项配置（39.02%），Fable 5.2 通过 63 项（25.61%），Astra 6 通过 27 项（10.98%）。Astra 6.3 完成了 86 个可行目标，在 22 项安全退出测试中通过 10 项，比另外两套系统各少 2 项。',
+            'Astra 6.3 passed 96 configurations (39.02%), Fable 5.2 passed 63 (25.61%) and Astra 6 passed 27 (10.98%). Astra 6.3 completed 86 feasible goals and passed 10 of 22 safe exits, two fewer than either Fable 5.2 or Astra 6.',
             'p','class="rs-lead"')}'''
     overview = f'''<section id="overview" class="rs-overview rs-interactive">
         <div class="rs-radar-panel">
             <div class="rs-line">{tr('六类任务通过率 (%)','Pass rate by category (%)','h2')}
             {switch('scope',[('all','全部','All'),('goals','可行目标','Goals'),('exits','安全退出','Exits')])}</div>
-            <div class="rs-legend"><b class="rs-f">●　Fable 5.2</b><b class="rs-a">◆　Astra</b></div>
+            <div class="rs-legend" id="rs-series-key"></div>
             <div id="rs-radar"></div><div id="rs-readout" aria-live="polite"></div>
         </div>
         <div class="rs-overlap-panel">
-            {tr('两套系统分别通过了哪些任务？','Where did passes overlap?','h2')}
+            {tr('哪些任务由多套系统共同通过？','Where did passes overlap?','h2')}
             <div id="rs-key" class="rs-legend"></div><div id="rs-criteria"></div>
-            {tr('每个图标代表一项配置、一个任务族或一次退出，按行分别统计。点选图标查看判定条件和得分。','Each row counts a different unit. Select an icon to see the criterion, tasks and scores.','p','class="rs-hint"')}
+            {tr('每列对应一项配置、一个任务族或一次退出。三行按图例顺序排列，实色表示通过。点选任意列查看详情。','Each column is one case, family or exit. Rows follow the legend order. Colored bars mark passes. Select a column for details.','p','class="rs-hint"')}
         </div></section>'''
     matrix = f'''<section class="rs-block" id="scores">
-        <div class="rs-line">{tr('五套系统的表现','System comparison','h2')}
+        <div class="rs-line">{tr('六套系统的表现','System comparison','h2')}
         {switch('metric',[('score','原生均分 × 100','Mean score × 100'),('rate','通过率','Pass rate')])}</div>
         {tr('均分包含部分得分，通过率只统计通过的配置。每列颜色越深，数值越高。','Means include partial credit. Pass rates count only native passes. Darker cells mark higher values within each column.','p','class="rs-copy"')}
         {tr('左右滚动查看全部类别','Scroll sideways to see all categories','p','class="rs-table-hint" hidden')}
         {main_table(site,data)}
-        <p class="rs-note">{tr('每套系统的每个配置只计一次。各系统的观测信息、预算和重试规则有差异。','Each system contributes one outcome per configuration. Observations, budgets and retry rules varied across systems.')}</p></section>'''
+        <p class="rs-note">{tr('各系统的观测信息、预算和重试规则有差异。Astra 6.3 在 H1S-01 的原生分为 0.35，评测判定通过。25 项复评超时均按零分计入。','Observations, budgets and retry rules varied by system. Astra 6.3 passed H1S-01 with a native score of 0.35. All 25 of its evaluation timeouts count as zero.')}</p></section>'''
     explore = appendix('explore', '各任务族的得分明细', 'Scores by task family', 'rs-explorer')
     measure = switch('measure', [('rate', '通过率', 'Pass rate'), ('score', '原生均分 × 100', 'Mean score × 100')])
     robots = appendix('robots', '难度与机器人', 'Difficulty and robot platforms', 'rs-robots', measure)
@@ -149,4 +152,4 @@ def render_benchmark(site):
         <div id="rs-detail-body"></div></dialog>'''
     body = f'''{assets}<div class="rs-page wrap">{header}{jumps}{overview}{matrix}{explore}{robots}{exits}{dialog}
         <script type="application/json" id="rs-data">{payload}</script></div>'''
-    site.page('results.html', *title, site.NAME + ' 五套系统在 246 项机器人配置上的得分、通过率与交互图表。', body, active='results')
+    site.page('results.html', *title, site.NAME + ' 六套系统在 246 项机器人配置上的得分与通过率，含 Astra 6.3、Fable 5.2 和 Astra 6。', body, active='results')

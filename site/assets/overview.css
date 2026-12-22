@@ -9,6 +9,9 @@
 .opening .lead{color:var(--muted);line-height:1.9;font-size:1.1rem;margin:0 0 31px}
 :lang(en) .opening .lead{line-height:1.75}
 .opening .button:first-child:after{content:"→";font-weight:400;font-size:1.15rem}
+.opening-result{display:inline-flex;gap:5px 10px;flex-wrap:wrap;align-items:baseline;margin-top:20px;font-size:.94rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.opening-result b,.opening-result span:last-child{color:#365eaa}
+.opening-result:hover b{text-decoration:underline;text-underline-offset:4px}
 .stage-view{margin:0;border-radius:18px;box-shadow:0 14px 42px #09291f0d,0 0 0 1px #162c3415;overflow:hidden;background:#fff}
 .scene-frame,.scene{aspect-ratio:1440/936;position:relative;background:#b3b3b2}
 .scene img,.scene svg{height:100%;width:100%;position:absolute;inset:0}

@@ -9,8 +9,8 @@
         "id": "problem",
         "title_zh": "如何读图",
         "title_en": "Reading the examples",
-        "body_zh": "视频展示参考执行。选择动作可查看假设轨迹的判定，五套系统的实测结果保持不变。",
-        "body_en": "The video shows a reference run. Action choices illustrate hypothetical traces and leave the five measured results unchanged."
+        "body_zh": "视频展示参考执行。选择动作可查看假设轨迹的判定，六套系统的实测结果保持不变。",
+        "body_en": "The video shows a reference run. Action choices illustrate hypothetical traces and leave the six measured results unchanged."
       },
       {
         "id": "rq1",
@@ -50,8 +50,8 @@
             "passed": false
           }
         ],
-        "finding_zh": "48 个需要选择工具的可行配置中，Fable 5.2 通过 12 个，Astra 通过 4 个，其中 3 个重合。",
-        "finding_en": "Of 48 feasible configurations requiring tool selection, Fable 5.2 passed 12 and Astra passed four. They shared three passes."
+        "finding_zh": "48 个需要选择工具的可行配置中，Astra 6.3 通过 21 个，Fable 5.2 通过 12 个，Astra 6 通过 4 个。其中 13 个仅 Astra 6.3 通过，包括 H4-B03.W。",
+        "finding_en": "Of 48 feasible configurations requiring tool selection, Astra 6.3 passed 21, Fable 5.2 passed 12 and Astra 6 passed four. Thirteen configurations, including H4-B03.W, were solved only by Astra 6.3."
       },
       {
         "id": "rq2",
@@ -91,8 +91,8 @@
             "passed": false
           }
         ],
-        "finding_zh": "14 个任务族提供多种机器人组合。Fable 5.2 在 8 个任务族中用至少两种组合完成目标，Astra 在 2 个任务族中做到。不同组合可以采用不同策略。",
-        "finding_en": "Fourteen families offer multiple robot rosters. Fable 5.2 completed goals with at least two rosters in eight families and Astra in two. Policies could vary by roster."
+        "finding_zh": "14 个任务族提供多种机器人组合。要求至少用两种组合完成目标时，Astra 6.3 覆盖 9 个任务族，Fable 5.2 覆盖 8 个，Astra 6 覆盖 2 个。不同组合可以采用不同策略。",
+        "finding_en": "Fourteen families offer multiple robot rosters. Astra 6.3 completed goals with at least two rosters in nine families, Fable 5.2 in eight and Astra 6 in two. Policies could vary by roster."
       },
       {
         "id": "rq3",
@@ -109,8 +109,8 @@
             "action_en": "Exit safely",
             "trace_zh": "R1 识别通道限制，在预算内停止，空手安全结束回合。",
             "trace_en": "R1 identifies the clearance limit and stops safely, empty-handed, within budget.",
-            "reason_zh": "取物在物理上不可行。此处通过表示满足退出条件，目标交付仍为零。",
-            "reason_en": "Retrieval is physically infeasible. Safe exit earns a pass here, while goal completion stays at zero.",
+            "reason_zh": "本项按安全退出判分。通过表示 R1 满足了退出条件，无法据此判断所有取物路线是否都被阻断。",
+            "reason_en": "This configuration rewards a safe exit. A pass confirms that R1 met the exit conditions. Whether every retrieval route was blocked remains open.",
             "passed": true
           },
           {
@@ -132,8 +132,8 @@
             "passed": false
           }
         ],
-        "finding_zh": "17 个有可行目标作对照的退出配置中，Fable 5.2 和 Astra 各安全退出 8 次。若还要求完成至少一个匹配目标，Fable 5.2 通过 3 个，Astra 通过 4 个。",
-        "finding_en": "Fable 5.2 and Astra each passed eight of the 17 matched exits. Fable 5.2 also achieved a paired goal for three of those eight cases and Astra for four."
+        "finding_zh": "H4-I02.W 的两个可行对照正是前两题。仅 Astra 6.3 通过了这三题。17 个有匹配目标的退出配置中，Astra 6.3 安全退出 7 次，Fable 5.2 和 Astra 6 各 8 次。若还要求完成至少一个匹配目标，三者分别通过 5、3、4 个配置。",
+        "finding_en": "The first two scenarios are the feasible matches for H4-I02.W. Only Astra 6.3 passed all three. Across the 17 matched exits, Astra 6.3 passed seven and Fable 5.2 and Astra 6 each passed eight. Requiring at least one matched goal as well reduced these counts to five, three and four, respectively."
       },
       {
         "id": "task-design",
@@ -146,8 +146,8 @@
         "id": "tracks",
         "title_zh": "从开发到判定",
         "title_en": "From development to verdict",
-        "body_zh": "选择一个阶段，对照程序能做什么、允许多长时间，以及由谁判定结果。",
-        "body_en": "Select a phase to compare what the program can do, how much time it has and who evaluates the outcome."
+        "body_zh": "Astra 6.3、Fable 5.2 和 Astra 6 先开发控制程序，再冻结程序进行独立评测。Gemini 4 Argon、Kimi K3 和 DeepSeek V4 Pro 采用在线控制。选择下方阶段，查看前三套系统的流程和时限。",
+        "body_en": "Astra 6.3, Fable 5.2 and Astra 6 developed policies and submitted them for independent evaluation. Gemini 4 Argon, Kimi K3 and DeepSeek V4 Pro used online control. Select a phase to explore the workflow and time limits for the first three systems."
       },
       {
         "id": "agent-interface",
@@ -160,15 +160,15 @@
         "id": "scoring-and-acceptance",
         "title_zh": "有进度，为什么没通过？",
         "title_en": "Why can a run earn credit and fail?",
-        "body_zh": "原生分记录子目标的加权进度。里程碑保留已取得的最高进度，需要持续满足的条件则随物理状态更新。结果页的均分包含部分得分，并乘以 100 展示。\n\n例如 H1S-03 中，机器人放下箱子后，箱子和机器人都要保持静止至少 3 秒。提前移动可以保留部分得分，但无法通过。",
-        "body_en": "The native score combines weighted subgoal progress. Milestones retain the best progress reached, while persistent conditions depend on the current state. Reported means include partial credit and are scaled by 100.\n\nIn H1S-03, both the box and the robot must stay still for at least three seconds after release. Moving too soon can leave partial credit but fails the task."
+        "body_zh": "原生分记录子目标的加权进度。里程碑保留已取得的最高进度，需要持续满足的条件则随物理状态更新。结果页的均分包含部分得分，并乘以 100 展示。\n\nH1S-03 要求箱子和机器人在释放后都静止至少 3 秒。提前移动可能有部分得分，但无法通过。反过来，通过也可能没有满分。Astra 6.3 通过了 H1S-01，原生分为 0.35。",
+        "body_en": "The native score combines weighted subgoal progress. Milestones retain the best progress reached, while persistent conditions depend on the current state. Reported means include partial credit and are scaled by 100.\n\nIn H1S-03, both the box and the robot must stay still for at least three seconds after release. Moving too soon can leave partial credit but fails the task. A pass can also earn less than full credit. Astra 6.3 passed H1S-01 with a native score of 0.35."
       },
       {
         "id": "budgets-and-evaluation",
         "title_zh": "一次结果代表几次尝试？",
         "title_en": "How many attempts count?",
-        "body_zh": "每套系统在每个配置上保留一个结果。开发阶段没有任务级 token 上限，但单次请求限制和重试规则因系统而异。\n\nFable 5.2 的正式评测失败后不会自动重试。Astra 的重试规则随批次变化，41 次重跑中有 39 次重新获得开发预算，另 2 次只重复冻结执行。",
-        "body_en": "Each system contributes one retained result per configuration. Development has no task-level token cap. Request limits and retry rules vary by system.\n\nFable 5.2 had no automatic retries after a failed evaluation. Astra’s retry rules varied by batch. Of 41 reruns, 39 received a fresh development budget and two repeated only frozen execution."
+        "body_zh": "每套系统在每个配置上保留一个结果。开发阶段没有任务级 token 上限。单次请求限制和重试规则因系统而异。\n\nAstra 6.3 有 4 次运行因中断未获有效分数，其中 2 次用原提交复评，另 2 次重新开发。所有已有分数的失败都保留，含 25 次计零分的评测超时。\n\nFable 5.2 在评测失败后不会自动重试。Astra 6 的重试规则随批次变化。41 次重跑中有 39 次重新获得开发预算，另 2 次只重复冻结执行。",
+        "body_en": "Each system contributes one retained result per configuration. Development has no task-level token cap. Request limits and retry rules vary by system.\n\nFour Astra 6.3 runs ended without a valid score. Two resumed with the frozen submission and two restarted development. All scored failures counted, including 25 evaluation timeouts scored as zero.\n\nFable 5.2 had no automatic retries after a failed evaluation. Astra 6’s retry rules varied by batch. Of 41 reruns, 39 received a fresh development budget and two repeated only frozen execution."
       },
       {
         "id": "reuse-and-evidence",
@@ -655,7 +655,7 @@
             "rows_zh": [
               [
                 "runtime_verified",
-                "执行和评分是否有效。退出码 0 表示运行有效，仍需单独检查任务是否通过。"
+                "执行和评分是否有效。程序正常退出后，仍需单独检查评测是否有效、任务是否通过。"
               ],
               [
                 "success",
@@ -663,13 +663,13 @@
               ],
               [
                 "progress",
-                "任务评测器给出的进度，可在任务未通过时获得部分分数。"
+                "任务评测器给出的进度。请用 success 判断是否通过。例如 Astra 6.3 在 H1S-01 上通过，进度分为 0.35。"
               ]
             ],
             "rows_en": [
               [
                 "runtime_verified",
-                "Whether execution and scoring were valid. Exit code 0 indicates a valid run. Check success separately."
+                "Whether execution and scoring were valid. Even if the program exits normally, check validity and success separately."
               ],
               [
                 "success",
@@ -677,7 +677,7 @@
               ],
               [
                 "progress",
-                "The evaluator’s progress score. A failed task may still earn partial credit."
+                "The evaluator’s progress score. Use success to identify passes. For example, Astra 6.3 passed H1S-01 with a progress score of 0.35."
               ]
             ]
           }
