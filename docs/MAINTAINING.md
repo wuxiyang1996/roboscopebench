@@ -79,6 +79,10 @@ The historical model key `Astra` refers to Astra 6. To reproduce the Astra 6.3 i
 
 The build checks the main table, credit totals, category counts, robot groups and overlap against the paper. The export at `data/roboscope-results.csv` has one row per configuration, with 0–1 scores, explicit pass flags and pipe-separated matched IDs. The difficulty chart uses all applicable labels in `difficulty_tags`, so a case can appear in multiple groups. The export also retains `highest_difficulty`. Safe exits match feasible goals by family, roster and tool set. The multi-roster comparison only counts feasible goals.
 
+The failure analysis at `results.html#failures` pairs reference recordings with independent measurements for the six systems. Select a specific example with `?failure=FT-L1.F#failures` or `?failure=H1S-09#failures`. The default is TT-R-U-G. Run `python tools/import_failure_metrics.py <archive.zip>` locally to rebuild `site/content/failure_metrics.json` from the December 21 archive. The program outcomes include only the 210 configurations with exit codes for all three fixed-policy systems. Keep the reference playback and the evaluated runs clearly distinguished.
+
+The discussion at `results.html#discussion` uses `discussion_data` in `tools/benchmark_data.py`. Count an exit once if the same system also passes any matched goal. Collapse these joint passes by family, roster and tool types separately for each system before comparing the 13 groups. Three passes per system include only one group shared by all three.
+
 Check the category plot in all three modes, including the empty categories for safe exits. Test the table switch, case search, the three expanded appendix sections at `#explore`, `#robots` and `#exits`, the older `?view=robots#explore` and `?view=exits#explore` bookmarks, keyboard access to the detail dialog and the links to reference demonstrations in both languages.
 
 ## Routes and local checks

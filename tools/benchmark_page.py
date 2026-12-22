@@ -6,6 +6,7 @@ from statistics import mean
 
 from benchmark_data import benchmark_data
 from four_model_results_page import BRANDS
+from result_discussion import render_findings
 
 
 CATEGORIES = {
@@ -83,6 +84,7 @@ def render_benchmark(site):
         case['url'] = site.local(site.family_url(case['family']) + '#' + rid)
         case['poster'] = site.local(site.PLAYBACK[rid]['poster_path'])
     payload = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
+    pass_summary, failures, discussion = render_findings(site, data)
 
     def switch(name, options):
         scope = {'scope': '任务范围 / Task scope', 'metric': '主表指标 / Table metric',
@@ -94,14 +96,19 @@ def render_benchmark(site):
     sections = [
         ('overview', '', '总览', 'Overview'),
         ('scores', '', '主表', 'Scores'),
+        ('failures', '', '失败分析', 'Failure analysis'),
+        ('discussion', '', '结果讨论', 'Discussion'),
         ('explore', 'A.1', '任务族', 'Families'),
         ('robots', 'A.2', '难度与机器人', 'Difficulty & robots'),
         ('exits', 'A.3', '退出与目标', 'Exits & goals'),
     ]
+    short = {'overview': ('总览','Intro'), 'scores': ('主表','Scores'),
+             'failures': ('案例','Cases'), 'discussion': ('讨论','Insights')}
     jumps = ''
     for anchor, figure, zh, en in sections:
         number = f'<b>{figure}</b>' if figure else ''
-        jumps += f'<a href="#{anchor}">{number}{tr(zh, en)}</a>'
+        compact = '' if figure else tr(*short[anchor], 'span', 'class="rs-short"')
+        jumps += f'<a href="#{anchor}">{number}{tr(zh, en)}{compact}</a>'
     jumps = f'''<nav class="rs-jumps rs-interactive" aria-label="实验结果目录 / Results sections">{jumps}
         <select id="rs-locate" data-label-zh="定位任务族或退出配置" data-label-en="Jump to a family or exit"
           aria-label="定位任务族或退出配置"></select></nav>'''
@@ -134,7 +141,7 @@ def render_benchmark(site):
             {tr('哪些任务由多套系统共同通过？','Where did passes overlap?','h2')}
             <div id="rs-key" class="rs-legend"></div><div id="rs-criteria"></div>
             {tr('每列对应一项配置、一个任务族或一次退出。三行按图例顺序排列，实色表示通过。点选任意列查看详情。','Each column is one case, family or exit. Rows follow the legend order. Colored bars mark passes. Select a column for details.','p','class="rs-hint"')}
-        </div></section>'''
+        </div>{pass_summary}</section>'''
     matrix = f'''<section class="rs-block" id="scores">
         <div class="rs-line">{tr('六套系统的表现','System comparison','h2')}
         {switch('metric',[('score','原生均分 × 100','Mean score × 100'),('rate','通过率','Pass rate')])}</div>
@@ -149,6 +156,6 @@ def render_benchmark(site):
         <select id="rs-detail-jump" aria-label="定位配置 / Jump to case" hidden></select>
         <form method="dialog"><button autofocus aria-label="关闭 / Close">×</button></form></header>
         <div id="rs-detail-body"></div></dialog>'''
-    body = f'''{assets}<div class="rs-page wrap">{header}{jumps}{overview}{matrix}{explore}{robots}{exits}{dialog}
+    body = f'''{assets}<div class="rs-page wrap">{header}{jumps}{overview}{matrix}{failures}{discussion}{explore}{robots}{exits}{dialog}
         <script type="application/json" id="rs-data">{payload}</script></div>'''
     site.page('results.html', *title, site.NAME + ' 六套系统在 246 项机器人配置上的得分与通过率，含 Astra 6.3、Fable 5.2 和 Astra 6。', body, active='results')

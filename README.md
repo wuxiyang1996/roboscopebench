@@ -12,6 +12,8 @@ This repository hosts the bilingual RoboScopeBench site and reference videos. Th
 - [任务图集 / Tasks](https://wuxiyang1996.github.io/roboscopebench/tasks/)
 - [RoboScopeBench 论文结果与交互图 / Interactive results](https://wuxiyang1996.github.io/roboscopebench/results.html)
 - [研究问题 / Research](https://wuxiyang1996.github.io/roboscopebench/research.html)
+- [失败分析 / Failure analysis](https://wuxiyang1996.github.io/roboscopebench/results.html#failures)
+- [结果讨论 / Discussion](https://wuxiyang1996.github.io/roboscopebench/results.html#discussion)
 - [A.2 难度与机器人 / Difficulty and robots](https://wuxiyang1996.github.io/roboscopebench/results.html#robots)
 - [A.3 退出与匹配目标 / Matched exits](https://wuxiyang1996.github.io/roboscopebench/results.html#exits)
 - [运行与评分 / Execution guide](https://wuxiyang1996.github.io/roboscopebench/guide.html)

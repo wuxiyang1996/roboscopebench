@@ -192,7 +192,7 @@
     const exitRows = [...page.querySelectorAll('[data-exit]')];
     const familyOptions = familyRows.map(row => [row.dataset.family, esc(row.textContent.trim())]);
     const exitOptions = exitRows.map(row => [row.dataset.exit, esc(row.dataset.exit + ' · ' + byId.get(row.dataset.exit).roster)]);
-    locator.innerHTML = `<option value="">${t('定位', 'Go to')}</option>
+    locator.innerHTML = `<option value="">${t('定位', 'Go')}</option>
       <optgroup label="A.1 · ${t('任务族', 'Families')}">
         ${options([['rs-query', t('搜索与筛选', 'Search and filters')], ...familyOptions])}</optgroup>
       <optgroup label="A.3 · ${t('安全退出', 'Safe exits')}">
@@ -380,6 +380,52 @@
     filter();
   }
 
+  // The replay shows the task setup. Verdicts always come from the six evaluated runs.
+  const failureTabs = [...page.querySelectorAll('[data-failure]')];
+  function selectFailure(tab, updateURL) {
+    for (const option of failureTabs) {
+      const selected = option === tab;
+      option.setAttribute('aria-selected', selected);
+      option.tabIndex = selected ? 0 : -1;
+      const panel = document.getElementById(option.getAttribute('aria-controls'));
+      if (!selected && !panel.hidden) panel.querySelector('video').pause();
+      panel.hidden = !selected;
+    }
+    if (updateURL) {
+      const url = new URL(location.href);
+      if (tab === failureTabs[0]) url.searchParams.delete('failure');
+      else url.searchParams.set('failure', tab.dataset.failure);
+      url.hash = 'failures';
+      history.replaceState(null, '', url);
+    }
+  }
+  failureTabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => selectFailure(tab, true));
+    tab.addEventListener('keydown', event => {
+      const n = failureTabs.length;
+      const target = {ArrowLeft: (i+n-1)%n, ArrowRight: (i+1)%n, Home: 0, End: n-1}[event.key];
+      if (target === undefined) return;
+      event.preventDefault();
+      failureTabs[target].focus();
+      selectFailure(failureTabs[target], true);
+    });
+  });
+  for (const button of page.querySelectorAll('[data-pass-count]')) {
+    button.onclick = () => {
+      const count = Number(button.dataset.passCount);
+      const group = cases.filter(c => c.passed.filter(Boolean).length === count);
+      showCases(t(`恰有 ${count} 套系统通过 · ${group.length} 项配置`,
+                  `Exactly ${count} ${count === 1 ? 'system' : 'systems'} passed · ${group.length} cases`), group);
+    };
+  }
+  for (const button of page.querySelectorAll('[data-inspect]')) {
+    button.onclick = () => {
+      const ids = button.dataset.inspect.split(' ');
+      if (ids.length === 1) ids.push(...byId.get(ids[0]).matches);
+      showCases(button.querySelector('span').textContent, ids.map(id => byId.get(id)));
+    };
+  }
+
   const switches = [...page.querySelectorAll('[data-switch]')];
   function refresh() {
     switches.forEach(control => {
@@ -391,6 +437,7 @@
   }
   function restore() {
     const params = new URLSearchParams(location.search);
+    selectFailure(failureTabs.find(tab => tab.dataset.failure === params.get('failure')) || failureTabs[0], false);
     for (const control of switches) {
       const key = control.dataset.switch;
       const selected = [...control.children].find(btn => btn.dataset.value === params.get(key));

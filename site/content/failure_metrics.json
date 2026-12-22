@@ -1,0 +1,137 @@
+{
+  "models": [
+    "Astra 6.3",
+    "Fable 5.2",
+    "Astra 6",
+    "Gemini 4 Argon",
+    "Kimi K3",
+    "DeepSeek V4 Pro"
+  ],
+  "programs": [
+    {
+      "pass": 79,
+      "partial": 7,
+      "normal_zero": 100,
+      "error": 1,
+      "timeout": 23
+    },
+    {
+      "pass": 55,
+      "partial": 18,
+      "normal_zero": 105,
+      "error": 0,
+      "timeout": 32
+    },
+    {
+      "pass": 25,
+      "partial": 6,
+      "normal_zero": 102,
+      "error": 48,
+      "timeout": 29
+    }
+  ],
+  "cases": {
+    "TT-R-U-G": [
+      {
+        "hits": 10,
+        "error_cm": 3.09,
+        "passed": true
+      },
+      {
+        "hits": 10,
+        "error_cm": 3.48,
+        "passed": true,
+        "joint_rad_s": 2.48
+      },
+      {
+        "hits": 10,
+        "error_cm": 8.83,
+        "passed": false,
+        "joint_rad_s": 15.03
+      },
+      {
+        "hits": 0,
+        "error_cm": null,
+        "passed": false
+      },
+      {
+        "hits": 0,
+        "error_cm": null,
+        "passed": false
+      },
+      {
+        "hits": 0,
+        "error_cm": null,
+        "passed": false
+      }
+    ],
+    "FT-L1.F": [
+      {
+        "placed": 3,
+        "intact": 3,
+        "success_s": 37.97,
+        "passed": true
+      },
+      {
+        "placed": 3,
+        "intact": 3,
+        "success_s": 108.87,
+        "passed": true
+      },
+      {
+        "placed": 3,
+        "intact": 2,
+        "break_s": 50.5,
+        "passed": false
+      },
+      {
+        "placed": 0,
+        "intact": 0,
+        "passed": false
+      },
+      {
+        "placed": 0,
+        "intact": 1,
+        "passed": false
+      },
+      {
+        "placed": 0,
+        "intact": 3,
+        "passed": false
+      }
+    ],
+    "H1S-09": [
+      {
+        "peak_mps": 0.2317889414056101,
+        "inside": "all",
+        "passed": false
+      },
+      {
+        "peak_mps": 0.04341408147724294,
+        "inside": "all",
+        "passed": false,
+        "hold_s": 2.86
+      },
+      {
+        "peak_mps": 0.009318800005109398,
+        "inside": "all",
+        "passed": true
+      },
+      {
+        "peak_mps": 0.8292754040813413,
+        "inside": 95,
+        "passed": false
+      },
+      {
+        "peak_mps": 0.00016010600079424109,
+        "inside": 0,
+        "passed": false
+      },
+      {
+        "peak_mps": 3.913214190378924e-09,
+        "inside": 0,
+        "passed": false
+      }
+    ]
+  }
+}

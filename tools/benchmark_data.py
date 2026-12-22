@@ -5,6 +5,7 @@ from statistics import mean
 
 
 MODELS = ['Astra 6.3', 'Fable 5.2', 'Astra 6', 'Gemini 4 Argon', 'Kimi K3', 'DeepSeek V4 Pro']
+TOOL_MAKING = {'MTC-L1', 'MTC-L2'}
 
 
 def _rows(path):
@@ -48,6 +49,9 @@ def _cases(site):
     if (len(rows) != len(ids) or ids != site.RECORDS.keys()
             or results.keys() != {(cid, model) for cid in ids for model in MODELS}):
         raise ValueError('Benchmark rosters, task gallery and six-system results must cover the same IDs')
+    # Check the source tags without adding another field to the public case schema.
+    _check('tool-making tags', {cid for cid in ids if 'tool-making' in site.FACETS['records'][cid]['task']},
+           TOOL_MAKING)
 
     cases = []
     for row in rows:
@@ -69,6 +73,10 @@ def _cases(site):
 
 def _match_key(case):
     return case['family'], case['roster'], frozenset(case['tools']) - {'none'}
+
+
+def _joint_passes(case, goals):
+    return [case['passed'][i] and any(g['passed'][i] for g in goals) for i in range(3)]
 
 
 def _criteria(cases):
@@ -95,8 +103,7 @@ def _criteria(cases):
         goals = by_key.get(_match_key(case))
         if goals:
             case['matches'] = sorted(g['id'] for g in goals)
-            joint = [case['passed'][i] and any(g['passed'][i] for g in goals) for i in range(3)]
-            exits.append({'id': case['id'], 'passed': joint})
+            exits.append({'id': case['id'], 'passed': _joint_passes(case, goals)})
 
     # Keep each pass combination together, with IDs breaking ties.
     return [sorted(group, key=lambda x: (tuple(not p for p in x['passed']), x['id']))
@@ -106,6 +113,65 @@ def _criteria(cases):
 def _check(label, actual, expected):
     if actual != expected:
         raise ValueError(f'RoboScopeBench {label} differs from the paper: {actual} != {expected}')
+
+
+def _team_size(roster):
+    # A repeated platform can also occur in a mixed team, e.g. G1 + 2 × Go2.
+    return sum(int(part.split(' × ')[0]) if ' × ' in part else 1 for part in roster.split(' + '))
+
+
+def _coverage(goals, controlled):
+    rosters = defaultdict(set)
+    for goal in goals:
+        family, roster, tools = _match_key(goal)
+        key = (family, _team_size(roster), tools) if controlled else (family,)
+        rosters[key].add(roster)
+    # A family may qualify under several team sizes or tool sets. Count it once.
+    return len({key[0] for key, teams in rosters.items() if len(teams) >= 2})
+
+
+def discussion_data(cases):
+    """Compute discussion figures from the matched cases returned by benchmark_data.
+
+    Coverage and exit rows contain counts in MODELS[:3] order followed by the denominator.
+    """
+    by_id = {c['id']: c for c in cases}
+    histogram = Counter(sum(c['passed']) for c in cases)
+    _check('pass multiplicity', histogram, {0: 124, 1: 74, 2: 32, 3: 16})
+    selection = [c for c in cases if c['toolSelection']]
+    making = [by_id[cid] for cid in TOOL_MAKING]
+    _check('tool selection and making', [c['id'] for c in making if c['toolSelection']], ['MTC-L2'])
+    _check('team sizes', Counter(_team_size(c['roster']) for c in cases), {1: 193, 2: 49, 3: 3, 4: 1})
+    goals = [c for c in cases if not c['exit']]
+    goal_sets = [[c for c in goals if c['passed'][i]] for i in range(3)] + [goals]
+
+    # The same goals can be matched to several exits. Count joint passes by exit
+    # first, then collapse successful exits separately for each system.
+    matched = [c for c in cases if c['matches']]
+    joint = {c['id']: _joint_passes(c, [by_id[g] for g in c['matches']]) for c in matched}
+    exit_sets = [[c for c in matched if joint[c['id']][i]] for i in range(3)] + [matched]
+    groups = [{_match_key(c) for c in group} for group in exit_sets]
+    _check('groups passed by all three systems', len(set.intersection(*groups[:3])), 1)
+    shelf = by_id['H1S-06']
+    _check('H1S-06 exits', shelf['passed'], [True, True, True, False, False, False])
+    _check('H1S-06 goal passes', sum(sum(by_id[g]['passed']) for g in shelf['matches']), 0)
+
+    data = {
+        'pass_counts': [histogram[i] for i in (1, 2, 3)],
+        'selection': [sum(any(c['passed']) for c in selection), len(selection)],
+        'making': [sum(any(c['passed']) for c in making), len(making)],
+        'rosters': [_coverage(group, False) for group in goal_sets],
+        'controlled': [_coverage(group, True) for group in goal_sets],
+        'joint': [len(group) for group in exit_sets],
+        'grouped': list(map(len, groups)),
+        'shelf_goals': shelf['matches'],
+    }
+    _check('discussion', data, {
+        'pass_counts': [74, 32, 16], 'selection': [26, 48], 'making': [0, 2],
+        'rosters': [9, 8, 2, 14], 'controlled': [4, 3, 1, 11],
+        'joint': [5, 3, 4, 17], 'grouped': [3, 3, 3, 13], 'shelf_goals': ['H1S-02', 'H1S-07.P4'],
+    })
+    return data
 
 
 def _check_paper(cases, criteria):

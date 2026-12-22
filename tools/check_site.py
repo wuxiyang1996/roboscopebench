@@ -13,7 +13,7 @@ REPO=Path(__file__).resolve().parents[1]
 CONFIG=json.loads((REPO/'site/content/site.json').read_text(encoding='utf-8'))
 PREFIX=CONFIG['base_path']
 BASE=CONFIG['base_url']
-RESULT_SECTIONS=('overview','scores','explore','robots','exits')
+RESULT_SECTIONS=('overview','scores','failures','discussion','explore','robots','exits')
 QUESTION_IDS=('rq1','rq2','rq3')
 
 class Document(HTMLParser):
@@ -140,6 +140,15 @@ def check_interactive_pages(docs,records,family_categories,facets,questions,requ
     require(len(research.matching('data-rq-invalid','input'))==3,'Each research question needs an integrity toggle.')
 
     results=docs['results.html']
+    examples=['TT-R-U-G','FT-L1.F','H1S-09']
+    tabs=results.matching('data-failure','button')
+    require(results.figures==examples and [t['data-failure'] for t in tabs]==examples,
+            'Failure analysis must pair each case with its reference recording.')
+    require(all(t.get('role')=='tab' and t.get('aria-controls') in results.ids for t in tabs)
+            and sum(t.get('aria-selected')=='true' for t in tabs)==1,'Invalid failure analysis tabs.')
+    require([b['data-pass-count'] for b in results.matching('data-pass-count','button')]==['1','2','3'],
+            'Missing pass-count comparisons.')
+    require(len(results.matching('data-inspect','button'))==3,'Missing discussion examples.')
     for anchor in RESULT_SECTIONS:require('#'+anchor in results.links,f'Results navigation is missing #{anchor}.')
     require(all(figure in ' '.join(results.text) for figure in ('A.1','A.2','A.3')),'Results must label all three appendix figures.')
     require(Counter(a['data-switch'] for a in results.matching('data-switch'))==Counter(['scope','metric','measure']),
