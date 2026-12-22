@@ -10,8 +10,9 @@ import json
 import re
 
 REPO=Path(__file__).resolve().parents[1]
-PREFIX='/robo-si-results/'
-BASE='https://wuxiyang1996.github.io'+PREFIX
+CONFIG=json.loads((REPO/'site/content/site.json').read_text(encoding='utf-8'))
+PREFIX=CONFIG['base_path']
+BASE=CONFIG['base_url']
 RESULT_SECTIONS=('overview','scores','explore','robots','exits')
 QUESTION_IDS=('rq1','rq2','rq3')
 
@@ -153,7 +154,8 @@ def main():
     def require(ok,message):
         if not ok:errors.append(message)
     build=json.loads((root/'data/site-build.json').read_text(encoding='utf-8'))
-    config=json.loads((REPO/'site/content/site.json').read_text(encoding='utf-8'))
+    config=CONFIG
+    require(BASE=='https://wuxiyang1996.github.io'+PREFIX and PREFIX.endswith('/'),'Inconsistent Pages URL and path')
     index=json.loads((root/'data/task-index.json').read_text(encoding='utf-8'))
     catalog=json.loads((REPO/'data/video-gallery.json').read_text(encoding='utf-8'))
     records={r['record_id']:r for r in catalog['records']}
@@ -268,7 +270,9 @@ def main():
         doc=Document(path);docs[rel]=doc
         require(len(doc.headings)==1,f'{rel}: expected exactly one h1')
         require(len(doc.ids)==len(set(doc.ids)),f'{rel}: duplicate HTML IDs')
-        require(bool(doc.canonical),f'{rel}: no canonical URL')
+        expected_url=BASE+('' if rel=='index.html' else rel.replace('/index.html','/'))
+        require(doc.canonical==doc.meta.get('og:url')==expected_url,f'{rel}: wrong canonical or sharing URL')
+        require(config['repository_url'] in doc.links,f'{rel}: missing project repository link')
         require(bool(doc.meta.get('description')),f'{rel}: no description')
         require(bool(doc.meta.get('keywords')),f'{rel}: no keywords')
         require(bool(doc.meta.get('og:image')),f'{rel}: no sharing poster')

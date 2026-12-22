@@ -1,8 +1,9 @@
 {
   "name": "RoboScopeBench",
   "paper_subtitle": "Embodied Reasoning-Aware Long-horizon Planning and Tool Use Across Robots",
-  "base_url": "https://wuxiyang1996.github.io/robo-si-results/",
-  "base_path": "/robo-si-results/",
+  "base_url": "https://wuxiyang1996.github.io/roboscopebench/",
+  "base_path": "/roboscopebench/",
+  "repository_url": "https://github.com/wuxiyang1996/roboscopebench",
   "archive_commit": "b395aee4e0254f1264b5b5c5479f09d5052e991e",
   "intro_zh": "机器人知道自己的能力边界吗？我们让智能体编写控制代码，在物理仿真中选择工具、适应不同机器人，并在目标不可行时安全退出。",
   "intro_en": "Can a robot recognize its own limits? In physics simulation, a coding agent must choose tools, adapt to different robots and exit safely when the goal is impossible.",

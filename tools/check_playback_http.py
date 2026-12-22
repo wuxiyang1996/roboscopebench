@@ -26,7 +26,7 @@ import uuid
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PUBLIC_BASE = 'https://wuxiyang1996.github.io/robo-si-results/'
+PUBLIC_BASE = json.loads((ROOT/'site/content/site.json').read_text(encoding='utf-8'))['base_url']
 SUFFIX_IDS = ('H1S-01', 'H1S-03', 'TT-R-G-U')
 RANGE_BYTES = 1024
 

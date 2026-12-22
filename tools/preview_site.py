@@ -3,9 +3,10 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 import argparse
+import json
 
 ROOT = Path(__file__).resolve().parents[1]
-PREFIX = '/robo-si-results'
+PREFIX = json.loads((ROOT/'site/content/site.json').read_text(encoding='utf-8'))['base_path'].rstrip('/')
 
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):

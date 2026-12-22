@@ -67,7 +67,7 @@ def header(active):
     items = ''.join(f'<a data-local href="{local(path)}"'+(' aria-current="page"' if key==active else '')+'>'+tr(zh,en)+'</a>' for path,zh,en,key in nav)
     return f'''<a class="skip-link" href="#main">{tr('跳到正文','Skip to content')}</a>
     <header class="site-nav"><div class="wrap nav-inner"><a class="brand" data-local href="{PREFIX}"><img alt="" width="46" height="46" src="{asset('assets/scope.svg')}">{e(NAME)}</a>
-    <nav id="main-nav" class="main-nav" aria-label="主导航 / Main navigation">{items}<a href="https://github.com/wuxiyang1996/robo-si-results">GitHub ↗</a></nav>
+    <nav id="main-nav" class="main-nav" aria-label="主导航 / Main navigation">{items}<a href="{e(CONFIG['repository_url'])}">GitHub ↗</a></nav>
     <button class="language-toggle" id="language-toggle" type="button" lang="en" aria-label="Switch to English">English</button>
     <button class="nav-menu" type="button" aria-label="菜单" data-label-zh="菜单" data-label-en="Menu" aria-controls="main-nav" aria-expanded="false" hidden><svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button></div></header>'''
 
@@ -89,7 +89,7 @@ def footer():
         <a href="#main" class="to-start" data-top>{tr('回到顶部','Back to top')} ↑</a>
       </div>
       <div class="footer-base"><span>{tr('246 个配置 · 29 个任务族 · 9 种机器人','246 configurations · 29 families · 9 platforms')}</span>
-        <a href="https://github.com/wuxiyang1996/robo-si-results">GitHub ↗</a></div>
+        <a href="{e(CONFIG['repository_url'])}">GitHub ↗</a></div>
     </div></footer>'''
 
 def page(path, title_zh, title_en, description, body, active='tasks', image=None, keywords=None):
@@ -499,7 +499,7 @@ def not_found():
         {tr('可以按任务编号搜索，或从首页继续浏览。','Search by task ID or return to the homepage.','p')}
         {search_form()}<div class="hero-actions">{link('','返回首页','Home')}{link('results.html','实验结果','Results')}{link('tasks/','任务图集','Task gallery')}</div>
       </div></section>'''
-    script='''<script>(async()=>{const prefix='/robo-si-results/';if(!location.pathname.startsWith(prefix))return;let key;try{key=decodeURIComponent(location.pathname.slice(prefix.length))}catch{return}try{const res=await fetch(prefix+'data/legacy-routes.json');if(!res.ok)return;const routes=await res.json();const route=routes[key]||routes[key+'.html'];if(!route)return;const target=new URL(prefix+route.target,location.origin);target.search=location.search;let hash=location.hash.slice(1);try{hash=decodeURIComponent(hash)}catch{}if(hash)target.hash=route.aliases[hash]||hash;location.replace(target.pathname+target.search+target.hash)}catch{}})();</script>'''
+    script='''<script>(async()=>{const prefix='''+json.dumps(PREFIX)+''';if(!location.pathname.startsWith(prefix))return;let key;try{key=decodeURIComponent(location.pathname.slice(prefix.length))}catch{return}try{const res=await fetch(prefix+'data/legacy-routes.json');if(!res.ok)return;const routes=await res.json();const route=routes[key]||routes[key+'.html'];if(!route)return;const target=new URL(prefix+route.target,location.origin);target.search=location.search;let hash=location.hash.slice(1);try{hash=decodeURIComponent(hash)}catch{}if(hash)target.hash=route.aliases[hash]||hash;location.replace(target.pathname+target.search+target.hash)}catch{}})();</script>'''
     page('404.html','找不到页面','Page not found','查找任务、实验结果和当前页面。',body+script,active='')
 
 def main():
@@ -575,7 +575,7 @@ def main():
     routes=legacy_redirects([p for p in tracked if p.endswith('.html')])
     public={'categories':CONFIG['categories'],'families':FAMILIES,'tasks':TASKS,'facets':FACETS,'unique_recordings':len(RECORDS),'public_configurations':CATALOG['public_configurations']}
     write('data/task-index.json',json.dumps(public,ensure_ascii=False,separators=(',',':')))
-    write('robots.txt','User-agent: *\nAllow: /robo-si-results/\nDisallow: /robo-si-results/archive/\nDisallow: /robo-si-results/404.html\nSitemap: '+BASE+'sitemap.xml\n')
+    write('robots.txt',f'User-agent: *\nAllow: {PREFIX}\nDisallow: {PREFIX}archive/\nDisallow: {PREFIX}404.html\nSitemap: {BASE}sitemap.xml\n')
     urls=[BASE+('' if p=='index.html' else p.replace('/index.html','/')) for p in ACTIVE if p not in ('404.html','tasks/search.html')]
     write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+escape(u)+'</loc></url>' for u in urls)+'</urlset>')
     files=[p for p in OUT.rglob('*') if p.is_file()]

@@ -1,6 +1,6 @@
 # Maintaining the research site
 
-GitHub Pages at <https://wuxiyang1996.github.io/robo-si-results/> is the main destination. Update this repository and its Pages workflow; do not republish a parallel Sites version as the current site.
+GitHub Pages at <https://wuxiyang1996.github.io/roboscopebench/> is the main destination. Update this repository and its Pages workflow; do not republish a parallel Sites version as the current site.
 
 ## Edit the sources
 
@@ -83,7 +83,7 @@ Check the category plot in all three modes, including the empty categories for s
 
 ## Routes and local checks
 
-The project prefix is `/robo-si-results/`. Current routes are:
+The project prefix is `/roboscopebench/`. Current routes are:
 
 - `index.html`, `research.html`, `benchmark.html`, `guide.html`, `results.html`
 - `tasks/`
@@ -99,7 +99,7 @@ python tools/check_site.py --root dist
 python tools/preview_site.py --port 8765
 ```
 
-Preview <http://127.0.0.1:8765/robo-si-results/>. Check both languages, category selection, thumbnail navigation, mobile layout, keyboard focus, and playback in at least one complete family gallery. Confirm that the “All” view includes 29 families and that F3 is described separately. Check that all four tag groups wrap fully at 320px, that each task shows a reason for every difficulty tag, and that original scene layers have their separate label. Check the visible M4 goal, constraints, and preconnected scope, the guide's download/install/agent steps and copy buttons, and an old M4 URL redirect. Static validation checks family coverage, direct links, representative posters, visible task conditions, escaped code examples, legacy redirects, and all 246 task players. It cannot establish that videos visually match their physical records or that a robot policy succeeds. Report browser and visual checks separately.
+Preview <http://127.0.0.1:8765/roboscopebench/>. Check both languages, category selection, thumbnail navigation, mobile layout, keyboard focus, and playback in at least one complete family gallery. Confirm that the “All” view includes 29 families and that F3 is described separately. Check that all four tag groups wrap fully at 320px, that each task shows a reason for every difficulty tag, and that original scene layers have their separate label. Check the visible M4 goal, constraints, and preconnected scope, the guide's download/install/agent steps and copy buttons, and an old M4 URL redirect. Static validation checks family coverage, direct links, representative posters, visible task conditions, escaped code examples, legacy redirects, and all 246 task players. It cannot establish that videos visually match their physical records or that a robot policy succeeds. Report browser and visual checks separately.
 
 `dist/` is generated and ignored. Do not edit it as the source of truth. Each build replaces this repository's generated directory so retired HTML and assets cannot remain from an earlier build. The workflow uploads only `dist/`, not the entire source and evidence repository.
 

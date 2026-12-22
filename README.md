@@ -4,17 +4,17 @@
 
 机器人能否通过写代码和做物理实验，发现工具的用途、判断自身能力，完成需要多步操作的任务？
 
-主站：[wuxiyang1996.github.io/robo-si-results](https://wuxiyang1996.github.io/robo-si-results/)
+主站：[wuxiyang1996.github.io/roboscopebench](https://wuxiyang1996.github.io/roboscopebench/)
 
 This repository hosts the bilingual RoboScopeBench site and reference videos. The paper evaluates 246 configurations across 29 task families and nine robot platforms. Explore the paper's figures, try the verifier examples, and trace results to individual reference recordings.
 
-- [基准设计 / Benchmark design](https://wuxiyang1996.github.io/robo-si-results/benchmark.html)
-- [任务图集 / Tasks](https://wuxiyang1996.github.io/robo-si-results/tasks/)
-- [RoboScopeBench 论文结果与交互图 / Interactive results](https://wuxiyang1996.github.io/robo-si-results/results.html)
-- [研究问题 / Research](https://wuxiyang1996.github.io/robo-si-results/research.html)
-- [A.2 难度与机器人 / Difficulty and robots](https://wuxiyang1996.github.io/robo-si-results/results.html#robots)
-- [A.3 退出与匹配目标 / Matched exits](https://wuxiyang1996.github.io/robo-si-results/results.html#exits)
-- [运行与评分 / Execution guide](https://wuxiyang1996.github.io/robo-si-results/guide.html)
+- [基准设计 / Benchmark design](https://wuxiyang1996.github.io/roboscopebench/benchmark.html)
+- [任务图集 / Tasks](https://wuxiyang1996.github.io/roboscopebench/tasks/)
+- [RoboScopeBench 论文结果与交互图 / Interactive results](https://wuxiyang1996.github.io/roboscopebench/results.html)
+- [研究问题 / Research](https://wuxiyang1996.github.io/roboscopebench/research.html)
+- [A.2 难度与机器人 / Difficulty and robots](https://wuxiyang1996.github.io/roboscopebench/results.html#robots)
+- [A.3 退出与匹配目标 / Matched exits](https://wuxiyang1996.github.io/roboscopebench/results.html#exits)
+- [运行与评分 / Execution guide](https://wuxiyang1996.github.io/roboscopebench/guide.html)
 - [完整安装、环境恢复与 agent 测试手册](https://github.com/wuxiyang1996/robo-si/blob/main/doc/hf-246/README-zh.md)（需要仓库权限；HF 下载另需数据集权限）
 
 The site presents **246 recorded configurations across 29 families and six categories**. The original download lists 247 public configuration IDs. The paused F3 design remains in the source catalog. Videos are encoded at 8× and play at the browser's normal rate.
@@ -58,7 +58,7 @@ python tools/check_leaderboard.py
 python tools/preview_site.py --port 8765
 ```
 
-Open <http://127.0.0.1:8765/robo-si-results/>. Paths include the GitHub Pages project prefix `/robo-si-results/`. The Pages workflow builds and publishes `dist/`; generated files are not edited by hand.
+Open <http://127.0.0.1:8765/roboscopebench/>. Paths include the GitHub Pages project prefix `/roboscopebench/`. The Pages workflow builds and publishes `dist/`; generated files are not edited by hand.
 
 ## Current pages and source history
 
@@ -68,7 +68,7 @@ See [maintenance instructions](docs/MAINTAINING.md) for content ownership, valid
 
 ## Paper results (2026-12-21)
 
-The [results page](https://wuxiyang1996.github.io/robo-si-results/results.html) compares the six systems with complete evaluations on all 246 configurations. Astra 6.3 passed 96 of 246 cases (39.02%). Astra 6, labeled `Astra` in earlier exports, passed 27 (10.98%). The [per-configuration CSV](https://wuxiyang1996.github.io/robo-si-results/data/roboscope-results.csv) preserves each system's native scores and pass flags separately.
+The [results page](https://wuxiyang1996.github.io/roboscopebench/results.html) compares the six systems with complete evaluations on all 246 configurations. Astra 6.3 passed 96 of 246 cases (39.02%). Astra 6, labeled `Astra` in earlier exports, passed 27 (10.98%). The [per-configuration CSV](https://wuxiyang1996.github.io/roboscopebench/data/roboscope-results.csv) preserves each system's native scores and pass flags separately.
 
 ## Historical result snapshot (2026-11-29)
 

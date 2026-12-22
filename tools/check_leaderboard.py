@@ -27,16 +27,17 @@ def read_csv(path):
 
 def check_results_page(matrix, catalog):
     dist = ROOT/'dist'
+    prefix = json.loads((ROOT/'site/content/site.json').read_text(encoding='utf-8'))['base_path']
     redirect = (dist/'leaderboard.html').read_text(encoding='utf-8')
     assert '<meta name="robots" content="noindex,follow">' in redirect
-    assert 'href="/robo-si-results/results.html"' in redirect and 'location.replace(' in redirect
+    assert f'href="{prefix}results.html"' in redirect and 'location.replace(' in redirect
     assert 'data-model-row' not in redirect and 'data-lb-row' not in redirect
     for filename in ('index.html', 'results.html', 'sitemap.xml'):
         page = (dist/filename).read_text(encoding='utf-8')
-        assert 'leaderboard.html' not in page and '/robo-si-results/results.html' in page, filename
+        assert 'leaderboard.html' not in page and f'{prefix}results.html' in page, filename
 
     html = (dist/'results.html').read_text(encoding='utf-8')
-    assert 'href="/robo-si-results/data/roboscope-results.csv"' in html
+    assert f'href="{prefix}data/roboscope-results.csv"' in html
     payload = json.loads(re.search(r'<script type="application/json" id="rs-data">(.*?)</script>', html, re.S).group(1))
     models = payload['models']
     assert models == ['Astra 6.3', 'Fable 5.2', 'Astra 6', 'Gemini 4 Argon', 'Kimi K3', 'DeepSeek V4 Pro']
