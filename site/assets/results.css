@@ -95,7 +95,8 @@
 #rs-readout button {font-weight:500;font-size:.9rem;color:#325372;min-height:28px}
 #rs-readout button:hover,.rs-family-row>button:hover {text-decoration:underline;text-underline-offset:4px}
 .rs-overlap-panel {display:flex;flex-direction:column}
-#rs-key {margin-bottom:12px}
+#rs-key {margin-bottom:12px;column-gap:clamp(10px,1.3vw,20px)}
+#rs-key>span,.rs-family-key>span:not(:last-child) {flex-wrap:nowrap;white-space:nowrap}
 #rs-criteria {display:flex;flex-direction:column;justify-content:space-evenly;flex:1}
 .rs-criterion {border-top:1px solid var(--edge);padding:15px 0 16px}
 .rs-criterion .rs-line {margin-bottom:9px;gap:6px}
@@ -105,11 +106,9 @@
 .rs-units {display:grid;grid-template-columns:repeat(var(--cols),1fr)}
 .rs-units button,.rs-family-icons button {display:grid;place-items:center;min-width:0;border-radius:4px;min-height:29px;position:relative}
 .rs-units button:hover,.rs-family-icons button:hover {background:#e6edf5}
-.rs-stack {display:grid;width:calc(100% - 5px);max-width:24px;gap:2px;pointer-events:none}
-.rs-stack i {height:5px;background:#e0e8f0;border-radius:1px}
-.rs-stack .solid {background:currentColor}
-.rs-stack .partial {background:white;border:1.5px solid currentColor}
-.rs-units button:hover .rs-stack,.rs-family-icons button:hover .rs-stack {outline:1px solid #8597a9;outline-offset:2px}
+.rs-bot {display:block;width:100%;max-width:26px;height:auto;pointer-events:none}
+.rs-legend .rs-bot {width:22px;flex:none}
+.rs-page button:is(:hover,:focus-visible) .rs-bot {transform:scale(1.08)}
 .rs-hint,.rs-note,.rs-copy {font-size:.95rem;line-height:1.8;color:var(--muted);margin:12px 0 0}
 .rs-hint {font-size:.9rem;color:var(--sub);margin:0;min-height:48px;display:flex;align-items:center}
 .rs-block {margin:44px 0 0;min-width:0}
@@ -313,7 +312,7 @@ body:has(#rs-detail[open]) {overflow:hidden}
   .rs-family-icons button {width:32px;height:36px}
   .rs-criterion small {display:block;margin:3px 0 0}
   .rs-criterion h3 {max-width:65%}
-  .rs-family-key {display:grid;grid-template-columns:auto 1fr;gap:6px 20px}
+  #rs-key,.rs-family-key {display:grid;grid-template-columns:auto auto;gap:6px 20px}
   .rs-family-key>span:last-child {grid-column:1/-1}
 }
 @media (max-width:390px) {

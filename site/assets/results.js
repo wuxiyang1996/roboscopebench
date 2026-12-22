@@ -25,18 +25,51 @@
   })[type];
   const dialog = $('#rs-detail');
 
-  // Fixed rows keep shared passes and partial scores visible on the same case.
   const series = ['b', 'f', 'a'];
   const creditSeries = [...series, 'g'];
   const symbols = ['■', '●', '◆'];
   const key = series.map((key, i) => `<b class="rs-${key}">${symbols[i]} ${models[i]}</b>`).join('');
-  $('#rs-series-key').innerHTML = $('#rs-key').innerHTML = key;
+  $('#rs-series-key').innerHTML = key;
   const counts = fn => series.map((key, i) =>
     `<b class="rs-${key}" aria-label="${models[i]} ${fn(i)}">${symbols[i]} ${fn(i)}</b>`).join('');
-  function bars(item, keys) {
-    return `<span class="rs-stack" aria-hidden="true">${keys.map((k, i) =>
-      `<i class="rs-${k} ${item.passed[i] ? 'solid' : item.scores?.[i] ? 'partial' : ''}"></i>`).join('')}</span>`;
+
+  // The paper uses uppercase for a pass, lowercase for partial credit and Z for an empty head.
+  const creditCode = (item, keys) => keys.map((key, i) =>
+    item.passed[i] ? key.toUpperCase() : item.scores?.[i] > 0 ? key : '').join('') || 'Z';
+  const colors = {b:'#365EAA', f:'#D6603C', a:'#087C70', g:'#8051B6', z:'#ACBAC8'};
+  const pale = {b:'#DCE7F9', f:'#F8E4DE', a:'#D6EEE9', g:'#E9E1F3'};
+  const cuts = {1:[], 2:[0], 3:[-2.8,2.8], 4:[-4,0,4]};
+  function headShape(code) {
+    const offset = code.length >= 3 ? 4.36 : 3.1;
+    const radius = code === 'Z' ? 1.06 : 1.32;
+    const eyes = [-offset, offset].map(x =>
+      `<rect x="${x-radius}" y="-.24" width="${2*radius}" height="4.75" rx="${radius}"/>`).join('');
+    // Overpaint each slice on the previous one to avoid seams at fractional pixel widths.
+    const slices = [...code].map((part, i) => {
+      const k = part.toLowerCase();
+      const clip = i ? `clip-path="url(#rs-cut-${code.length}-${i})"` : '';
+      const face = part === 'Z' ? '<rect x="-6.77" y="-3.51" width="13.54" height="11" rx="2.04" fill="white"/>' :
+        part === k ? `<rect x="-6.45" y="-3.19" width="12.9" height="10.36" rx="1.93" fill="${pale[k]}"/>` : '';
+      return `<g ${clip} fill="${colors[k]}"><use href="#rs-shell"/>${face}<g fill="${face ? colors[k] : 'white'}">${eyes}</g></g>`;
+    }).join('');
+    return `<g id="rs-head-${code}">${slices}</g>`;
   }
+  const headCodes = new Set(['B','F','A','BFA','g','Z',
+    ...criteria.flat().map(item => creditCode(item, series)), ...cases.map(c => creditCode(c, creditSeries))]);
+  page.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs>
+    <g id="rs-shell">
+      <rect x="-.86" y="-7.5" width="1.72" height="4.65" rx=".65"/>
+      <circle cx="0" cy="-7.6" r="1.68"/>
+      <rect x="-9.86" y="-1.28" width="19.72" height="6.64" rx="1.14"/>
+      <rect x="-8.08" y="-4.82" width="16.16" height="13.62" rx="3.35"/>
+    </g>
+    ${Object.entries(cuts).flatMap(([n, bounds]) => bounds.map((x, i) =>
+      `<clipPath id="rs-cut-${n}-${i+1}"><rect x="${x}" y="-12" width="24" height="24"/></clipPath>`)).join('')}
+    ${[...headCodes].map(headShape).join('')}
+  </defs></svg>`);
+  const robot = code => `<svg class="rs-bot" data-code="${code}" aria-hidden="true" focusable="false" viewBox="-11 -10 22 20"><use href="#rs-head-${code}"/></svg>`;
+  const robotKey = keys => keys.map((k, i) =>
+    `<span>${robot(k === 'g' ? k : k.toUpperCase())}<b class="rs-${k}">${models[i]}</b></span>`).join('');
 
   function showCases(title, group, note = '') {
     $('#rs-detail-title').textContent = title;
@@ -153,6 +186,7 @@
   }
 
   function drawOverlap() {
+    $('#rs-key').innerHTML = robotKey(series) + `<span>${robot('BFA')}${t('共同通过','Shared')}</span>`;
     const titles = [t('工具选择','Tool selection'), t('至少两种机器人组合','At least two rosters'), t('退出且完成匹配目标','Exit and a matched goal')];
     const units = [t('项配置','configurations'), t('个任务族','families'), t('项退出','exits')];
     const explanations = [
@@ -164,7 +198,7 @@
       const bots = items.map(item => {
         const who = models.filter((_, i) => item.passed[i]).join(' + ') || t('均未通过','No passes');
         const text = `${esc(item.id)} · ${who}`;
-        return `<button type="button" data-unit="${esc(item.id)}" aria-haspopup="dialog" aria-label="${text}" data-tip="${text}">${bars(item, series)}</button>`;
+        return `<button type="button" data-unit="${esc(item.id)}" aria-haspopup="dialog" aria-label="${text}" data-tip="${text}">${robot(creditCode(item, series))}</button>`;
       }).join('');
       return `<div class="rs-criterion" data-row="${i}">
         <div class="rs-line"><h3>${titles[i]} <small>${items.length} ${units[i]}</small></h3>
@@ -214,7 +248,7 @@
       [key, `${statusName(key)} · ${cases.filter(c => status(c) === key).length}`])];
     const search = t('搜索任务名、任务族或配置 ID', 'Find a task, family or case ID');
     const [full, partial, zero] = ['pass', 'partial', 'zero'].map(key => cases.filter(c => status(c) === key).length);
-    explorer.innerHTML = `<p class="rs-copy">${t(`全部 ${cases.length} 项配置中，${full} 项至少有一套系统通过，${partial} 项仅获部分得分，${zero} 项全部为零。点选任务族查看整组结果，点选一列查看单项得分。`,`Of ${cases.length} cases, ${full} had at least one pass, ${partial} earned only partial credit and ${zero} scored zero. Select a family for its results or a column for one case.`)}</p>
+    explorer.innerHTML = `<p class="rs-copy">${t(`全部 ${cases.length} 项配置中，${full} 项至少有一套系统通过，${partial} 项仅获部分得分，${zero} 项全部为零。点选任务族查看整组结果，点选机器人头查看单项得分。`,`Of ${cases.length} cases, ${full} had at least one pass, ${partial} earned only partial credit and ${zero} scored zero. Select a family for its results or a robot for one case.`)}</p>
       <div class="rs-filters">
         <input type="search" id="rs-query" aria-label="${search}" placeholder="${search}" value="${esc(state.query)}">
         <select id="rs-family-category" aria-label="${choices[0][1]}">${options(choices, state.familyCategory)}</select>
@@ -222,8 +256,8 @@
         <button type="button" id="rs-reset">${t('重置', 'Reset')}</button><span id="rs-count" role="status"></span>
       </div>
       <div class="rs-legend rs-family-key">
-        ${creditSeries.map((k, i) => `<b class="rs-${k}">${i+1}　${models[i]}</b>`).join('')}
-        <span>${t('每列从上到下依次显示四套系统。实色表示通过，空心表示部分得分，灰色表示零分。','Each column shows these four systems from top to bottom. Solid bars mark passes, outlines partial credit and gray bars zero.')}</span>
+        ${robotKey(creditSeries)}
+        <span>${t('每个机器人头代表一项配置。深色表示通过，浅色表示部分得分，多色表示多套系统得分，灰色表示全部零分。','Each robot represents one case. Solid colors show passes, pale colors show partial credit, and gray means all scores were zero. Split colors show which systems earned credit.')}</span>
       </div><div id="rs-families"></div>
       <p class="rs-note">${t('Kimi K3 和 DeepSeek V4 Pro 的原生分均为零，仍可在配置明细中查看这两套系统。','Kimi K3 and DeepSeek V4 Pro scored zero throughout. Both appear in the case details.')}</p>`;
     const drawRows = () => {
@@ -244,7 +278,7 @@
           const credited = models.flatMap((m, i) => c.passed[i] || c.scores[i] ?
             [`${m} ${c.passed[i] ? t('通过','Pass') : t('部分得分','Partial')} ${c.scores[i]}`] : []).join(' · ');
           const tip = `${esc(c.id)} · ${credited || statusName('zero')}`;
-          return `<button type="button" data-case="${esc(c.id)}" aria-label="${tip}" aria-haspopup="dialog" data-tip="${tip}">${bars(c, creditSeries)}</button>`;
+          return `<button type="button" data-case="${esc(c.id)}" aria-label="${tip}" aria-haspopup="dialog" data-tip="${tip}">${robot(creditCode(c, creditSeries))}</button>`;
         }).join('');
         rows.push(`<div class="rs-family-row">
           <button type="button" data-family="${esc(family)}" aria-haspopup="dialog"><b>${esc(family)}</b> <span>${label(families[family])}</span> <small>(${group.length})</small></button>

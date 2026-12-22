@@ -140,7 +140,7 @@ def render_benchmark(site):
         <div class="rs-overlap-panel">
             {tr('哪些任务由多套系统共同通过？','Where did passes overlap?','h2')}
             <div id="rs-key" class="rs-legend"></div><div id="rs-criteria"></div>
-            {tr('每列对应一项配置、一个任务族或一次退出。三行按图例顺序排列，实色表示通过。点选任意列查看详情。','Each column is one case, family or exit. Rows follow the legend order. Colored bars mark passes. Select a column for details.','p','class="rs-hint"')}
+            {tr('每个机器人头代表一项配置、一个任务族或一次退出。多色表示多套系统通过，灰色表示均未通过。点选查看详情。','Each robot represents one case, family or exit. Split colors show shared passes. Gray means no system passed. Select a robot for details.','p','class="rs-hint"')}
         </div>{pass_summary}</section>'''
     matrix = f'''<section class="rs-block" id="scores">
         <div class="rs-line">{tr('六套系统的表现','System comparison','h2')}
