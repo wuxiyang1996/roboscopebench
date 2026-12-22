@@ -140,8 +140,7 @@ def render_benchmark(site):
         {switch('metric',[('score','原生均分 × 100','Mean score × 100'),('rate','通过率','Pass rate')])}</div>
         {tr('均分包含部分得分，通过率只统计通过的配置。每列颜色越深，数值越高。','Means include partial credit. Pass rates count only native passes. Darker cells mark higher values within each column.','p','class="rs-copy"')}
         {tr('左右滚动查看全部类别','Scroll sideways to see all categories','p','class="rs-table-hint" hidden')}
-        {main_table(site,data)}
-        <p class="rs-note">{tr('各系统的观测信息、预算和重试规则有差异。Astra 6.3 在 H1S-01 的原生分为 0.35，评测判定通过。25 项复评超时均按零分计入。','Observations, budgets and retry rules varied by system. Astra 6.3 passed H1S-01 with a native score of 0.35. All 25 of its evaluation timeouts count as zero.')}</p></section>'''
+        {main_table(site,data)}</section>'''
     explore = appendix('explore', '各任务族的得分明细', 'Scores by task family', 'rs-explorer')
     measure = switch('measure', [('rate', '通过率', 'Pass rate'), ('score', '原生均分 × 100', 'Mean score × 100')])
     robots = appendix('robots', '难度与机器人', 'Difficulty and robot platforms', 'rs-robots', measure)
